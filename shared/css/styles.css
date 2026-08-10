@@ -2587,6 +2587,33 @@ code[class*="language-"] {
     background-color: #FF00FF;
 }
 
+
+/* ========================================= */
+/* Link to other project page */
+/* ========================================= */
+
+.project-page-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+
+    padding-right: 4px;
+
+    color: #1F4BD8;
+    text-decoration: none;
+}
+
+.project-page-button-icon {
+  width: 14px;
+  height: 14px;
+  transform: translateY(-0.5px);
+}
+
+.project-page-button:hover {
+    text-decoration: underline 1px;
+    text-underline-offset: 2px;
+}
+
 /* ========================================= */
 /* Footer */
 /* ========================================= */

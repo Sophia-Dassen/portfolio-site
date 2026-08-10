@@ -634,15 +634,339 @@ data models
 
         <!-- ======================= SECTION 2 ======================= --> 
         
-        <section id="skill-standardization-workbook">
+        <section id="skill-standardization-pipeline">
             <h5>
-                2. Skill Standardization Workbook 
-            </h5>
+                2. Skill Standardization Pipeline 
+            </h5> 
             
-            <p class="section-intro">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            <p>
+                Skill requirements across job postings are expressed in highly variable surface forms.
+                Differences in formatting (e.g., “Power BI” vs “PowerBI”) or phrasing (e.g., 
+                “multi-tasking” vs “handling multiple tasks concurrently”) cause misleading 
+                frequency counts and unreliable aggregations. 
             </p>
+
+            <p>
+                As a result, <b>extracted skill mentions cannot be used directly</b> for structured skill demand 
+                analysis without a prior standardization process. 
+            </p>
+
+            <p>
+                To address this issue, I designed a taxonomy-driven standardization system in Excel for 
+                downstream analytical use that transforms raw skill mentions into standardized skills 
+                enriched with hierarchical skill classification.
+            </p>
+
+            <p class="section-intro">
+                The full documentation is available in the dedicated
+                <a 
+                    class="project-page-button"
+                    href="../skill-standardization-pipeline/" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                >
+                    <span>
+                        Skill Standardization Pipeline
+                    </span>
+                    
+                    <svg
+                        class="project-page-button-icon"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke="currentColor" stroke-width="5.5"
+                    >
+                        <path fill="none" d="M55.4 32v21.58a1.81 1.81 0 0 1-1.82 1.82H10.42a1.81 1.81 0 0 1-1.82-1.82V10.42a1.81 1.81 0 0 1 1.82-1.82H32" fill="none"></path>
+                        <path fill="none" d="M40.32 8.6H55.4v15.58" fill="none"></path>
+                        <path fill="none" d="M19.32 45.72 54.61 8.91" fill="none"></path>
+                    </svg>
+                </a>
+                project page.
+            </p>
+
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container" style="max-width: 650px;">
+
+                <a
+                href="assets/images/pipeline-diagram.svg"
+                data-pswp-width="2250"
+                data-pswp-height="1500"
+                target="_blank"
+                >
+
+                <img
+                    src="assets/images/pipeline-diagram.svg"
+                    alt="Skill standardization pipeline architecture"
+                    class="zoomable-image bordered-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 4. Skill standardization pipeline with input/output schemas, mapping
+                    stages, and skill taxonomy.
+                </div>
+
+            </div>
+
         </section>
+        
+        <!-- ======================= SUBSECTION 2.1 ======================= -->
+
+        <section class="subsection" id="standardization-workflow-overview">
+            
+            <h6>
+                Workflow overview
+            </h6>
+
+            <p>
+                The skill standardization pipeline transforms raw skill 
+                mentions into standardized skills through a two-stage mapping workflow. 
+            </p>
+
+            <p>
+                For each raw <code>extracted_skill</code>, the user first enters a preliminary 
+                standardization. Then, for each unique <code>preliminary_skill</code>, the user selects a 
+                <code>standardized_skill</code> from a controlled skill taxonomy. The taxonomy can be 
+                expanded as needed with additional standardized skills classified by their skill type (hard 
+                or soft), category, and subcategory. 
+            </p>
+
+            <p>
+                The final standardized skill is fetched automatically via the preliminary mapping layer, 
+                which helps prevent inconsistent mappings and enables systematic updates. 
+            </p>
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container large-image">
+
+                <a
+                    href="assets/images/mapping_consolidation.webp"
+                    data-pswp-width="1888"
+                    data-pswp-height="1178"
+                    target="_blank"
+                >
+
+                <img
+                    src="assets/images/mapping_consolidation.webp"
+                    alt="Example of a single preliminary mapping being assigned to diverse job posting
+                    extractions"
+                    class="zoomable-image bordered-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 5. Example of diverse raw skill mentions mapping to a smaller number of 
+                    preliminary skills that converge into a single standardized skill.
+                </div>
+
+            </div>
+        
+        </section>  
+        
+        
+        <!-- ======================= SUBSECTION 2.2 ======================= -->
+
+        <section id="standardization-output">
+            <h6>
+                Standardization output
+            </h6>
+            
+            <p>
+                The skill standardization pipeline produces a standardized analytical dataset that transforms 
+                variable skill mentions into validated, taxonomy-classified records, suitable for downstream 
+                analysis and visualization.
+            </p>
+
+            <p>
+                Each standardized record is defined by the following fields:
+            </p>
+
+            <ul class="bullet-point-list">
+                <li>
+                <span class="bullet">&bull;</span>
+                <span class="bullet-text">
+                    <code>job_id:</code> Unique job posting identifier
+                </span>
+                </li>
+            
+                <li style="margin-top: 8px;">
+                <span class="bullet">&bull;</span>
+                <span class="bullet-text">
+                    <code>extracted_skill:</code> Exact skill phrase extracted from the original job posting 
+                </span>
+                </li>
+            
+                <li style="margin-top: 8px;">
+                <span class="bullet">&bull;</span>
+                <span class="bullet-text">
+                    <code>standardized_skill:</code> Standardized skill phrase 
+                </span>
+                </li>
+
+                <li style="margin-top: 8px;">
+                <span class="bullet">&bull;</span>
+                <span class="bullet-text">
+                    <code>skill_type:</code> Standardized skill type (hard or soft)
+                </span>
+                </li>
+
+                <li style="margin-top: 8px;">
+                <span class="bullet">&bull;</span>
+                <span class="bullet-text">
+                    <code>skill_category:</code> Main skill category 
+                </span>
+                </li>
+
+                <li style="margin-top: 8px;">
+                <span class="bullet">&bull;</span>
+                <span class="bullet-text">
+                    <code>skill_subcategory:</code> Skill subcategory 
+                </span>
+                </li>
+            </ul>
+
+            <p>
+                Additionally, each record contains validation metadata used for excluding invalid records
+                from analysis:
+            </p>
+
+            <div class="code-block tall-line-height-code" style="margin-top: -18px; margin-bottom: 34px; padding-top: 8px; padding-bottom: 8px;">
+
+                    <pre><code>valid_mapping = TRUE
+valid_standardized_skill = TRUE 
+valid_classification = TRUE 
+</code></pre>
+
+            </div>
+
+            <p>
+                The following interactive dashboard was built directly in Excel using the 
+                standardized dataset, enabling multidimensional exploration of skill demand across the analyzed job postings.
+            </p>
+
+
+            <!-- ===== IMAGE GALLERY ===== -->
+
+            <div 
+                class="image-gallery pswp-gallery"
+                style="max-width: 650px;"
+                data-active-index="0"
+            >
+
+                <!-- Main image -->
+
+                <div class="gallery-main">
+
+                    <a
+                        class="gallery-main-link"
+                        href="assets/images/dashboard-no-filters.png"
+                        data-pswp-width="2324"
+                        data-pswp-height="1065"
+                        target="_blank"
+                    >
+
+                        <img
+                            class="gallery-main-image zoomable-image bordered-image"
+                            src="assets/images/dashboard-no-filters.png"
+                            alt="Dashboard overview"
+                        >
+
+                    </a>
+
+                </div>
+
+                <!-- Caption -->
+
+                <div class="image-caption gallery-caption">
+                    Figure 6. Dashboard overview.
+                </div>
+
+                <div class="gallery-thumbnails"">
+
+                    <a
+                        class="gallery-item"
+                        href="assets/images/dashboard-no-filters.png"
+
+                        data-pswp-width="2324"
+                        data-pswp-height="1065"
+                    >
+
+                        <img
+                            class="gallery-thumb active"
+                            src="assets/images/dashboard-no-filters.png"
+
+                            alt="Dashboard overview"
+
+                            data-index="0"
+
+                            data-full-image="assets/images/dashboard-no-filters.png"
+                            data-width="2324"
+                            data-height="1065"
+
+                            data-caption="Figure 6. Dashboard overview."
+                        >
+
+                    </a>
+
+                    <a
+                        class="gallery-item"
+                        href="assets/images/dashboard-category-filter.png"
+
+                        data-pswp-width="2324"
+                        data-pswp-height="1065"
+                    >
+
+                        <img
+                            class="gallery-thumb"
+                            src="assets/images/dashboard-category-filter.png"
+
+                            alt="Category analysis"
+
+                            data-index="1"
+
+                            data-full-image="assets/images/dashboard-category-filter.png"
+                            data-width="2324"
+                            data-height="1065"
+
+                            data-caption="Figure 7. Category analysis example."
+                        >
+
+                    </a>
+
+                    <a
+                        class="gallery-item"
+                        href="assets/images/dashboard-skill-drilldown.png"
+
+                        data-pswp-width="2324"
+                        data-pswp-height="1065"
+                    >
+
+                        <img
+                            class="gallery-thumb"
+                            src="assets/images/dashboard-skill-drilldown.png"
+
+                            alt="Skill drilldown"
+
+                            data-index="2"
+
+                            data-full-image="assets/images/dashboard-skill-drilldown.png"
+                            data-width="2324"
+                            data-height="1065"
+
+                            data-caption="Figure 8. Skill drilldown example."
+                        >
+
+                    </a>
+
+                </div>
+
+            </div>
         
 
         <!-- ======================= SECTION 3 ======================= --> 
@@ -779,8 +1103,16 @@ data models
                 Verification of dataset equivalence  
             </a>
 
-            <a href="#skill-standardization-workbook" class="toc-link toc-link-level-0">
-                2. Skill Standardization Workbook
+            <a href="#skill-standardization-pipeline" class="toc-link toc-link-level-0">
+                2. Skill Standardization Pipeline
+            </a>
+
+            <a href="#standardization-workflow-overview" class="toc-link toc-link-level-1">
+                Workflow overview  
+            </a>
+
+            <a href="#standardization-output" class="toc-link toc-link-level-1">
+                Standardization output  
             </a>
 
             <a href="#python-extraction-pipeline" class="toc-link toc-link-level-0">
