@@ -380,14 +380,14 @@
                     </li>
 
                     <li>
-                        <a href="#skill-standardization-workbook">
-                            Skill Standardization Workbook 
+                        <a href="#skill-standardization-pipeline">
+                            Skill Standardization Pipeline 
                         </a>
                     </li>
 
                     <li>
-                        <a href="#python-extraction-pipeline">
-                            Python Extraction Pipeline 
+                        <a href="#python-data-extraction">
+                            Python Data Extraction 
                         </a>
                     </li>
 
@@ -971,14 +971,353 @@ valid_classification = TRUE
 
         <!-- ======================= SECTION 3 ======================= --> 
         
-        <section id="python-extraction-pipeline">
+        <section id="python-data-extraction">
             <h5>
-                3. Python Extraction Pipeline
+                3. Python Data Extraction
             </h5>
             
-            <p class="section-intro">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            <p>
+                Two Python scripts automate extraction from the annotated Word job posting documents and the Excel skill 
+                standardization workbook. 
             </p>
+
+            <p>
+                The two extraction scripts together produce the structured data required for downstream analysis:
+            </p>
+
+            <ul class="bullet-point-list key-ideas-list" style="margin-top: -18px;">
+                
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <p>
+                            <b>Job posting metadata</b> identifying each job posting (e.g. company, location). 
+                        </p>
+                        
+                    </span>
+                </li>
+            
+                <li style="margin-top: -14px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <p>
+                            <b>Raw skill mentions</b> that occur in specific job postings (e.g. “PowerBI” in JP_27).
+                        </p>
+                         
+                    </span>
+                </li>
+                
+                <li style="margin-top: -14px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <p>
+                            <b>Standardized skills</b> mapping each raw skill mention to its standardized form 
+                            (e.g. PowerBI → Power BI).
+                        </p>  
+                    </span>
+                </li>
+
+                <li style="margin-top: -14px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <p>
+                            <b>Skill classifications</b> for each standardized skill (e.g. Power BI → hard skill → 
+                            Tool / Technology → Analytics / BI tools).
+                        </p>  
+                    </span>
+                </li>
+            </ul>
+
+            <p class="section-intro" style="margin-top: -26px;">
+                The resulting CSV files form a structured, reproducible dataset used as input for the SQL Server 
+                database and serve as the basis for subsequent skill-demand analysis.
+            </p>
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container" style="max-width: 650px;">
+
+                <a
+                    href="assets/images/ETL_pipeline_extraction_focus.svg"
+                    data-pswp-width="3034"
+                    data-pswp-height="2023"
+                    target="_blank"
+                >
+
+                <img
+                    src="assets/images/ETL_pipeline_extraction_focus.svg"
+                    alt="Example of a single preliminary mapping being assigned to diverse job posting
+                    extractions"
+                    class="zoomable-image bordered-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 9. Python extraction layer within the broader ETL pipeline, showing the source documents, 
+                    extraction scripts, and resulting CSV files.
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================= SUBSECTION 3.1 ======================= -->
+
+        <section id="job-posting-extraction">
+            <h6>
+                Job posting extraction
+            </h6>
+
+            <p>
+                This 
+                <a 
+                    class="project-page-button"
+                    href="https://github.com/Sophia-Dassen/job-postings-analysis/blob/main/scripts/extraction/job_posting_extraction.py" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                >
+                    <span>
+                        Python script
+                    </span>
+                    
+                    <svg
+                        class="project-page-button-icon"
+                        style="margin-top: 0.5px;"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke="currentColor" stroke-width="5.5"
+                    >
+                        <path fill="none" d="M55.4 32v21.58a1.81 1.81 0 0 1-1.82 1.82H10.42a1.81 1.81 0 0 1-1.82-1.82V10.42a1.81 1.81 0 0 1 1.82-1.82H32" fill="none"></path>
+                        <path fill="none" d="M40.32 8.6H55.4v15.58" fill="none"></path>
+                        <path fill="none" d="M19.32 45.72 54.61 8.91" fill="none"></path>
+                    </svg>
+                </a>
+                loops over a directory of annotated job posting (.docx) files and for each job posting:
+            </p>
+
+
+            <ol class="numbered-list" style="margin-left: 20px; margin-top: -22px;">
+                <li>
+                    extracts job posting metadata from the document header;
+                </li>
+            
+                <li style="margin-top: -6px;">
+                    extracts highlighted skill phrases (hard and soft) from the job posting body;
+                </li>
+            </ol>
+
+            <p style="margin-top: -10px;">
+                then writes the results to two separate CSV files.
+            </p>
+
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container" style="max-width: 650px;">
+
+                <a
+                    href="assets/images/job_posting_extraction_dual.webp"
+                    data-pswp-width="1656"
+                    data-pswp-height="978"
+                    target="_blank"
+                >
+
+                <img
+                    src="assets/images/job_posting_extraction_dual.webp"
+                    alt="Example of a single preliminary mapping being assigned to diverse job posting
+                    extractions"
+                    class="zoomable-image bordered-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 10. CSV files generated by the Python job posting extraction script: job posting metadata (top) and 
+                    skill mentions (bottom).
+                </div>
+
+            </div>
+
+            <p>
+                Skill mentions are highlighted manually during the annotation process and are then extracted programmatically 
+                from each job posting. Highlight color determines the <code>observed_skill_type</code>, using turquoise for 
+                <span class="turquoise-highlight">hard skills</span> and pink for <span class="pink-highlight">soft skills</span>. 
+                Job postings often list the same skill twice but the script ignores duplicates since it tracks whether a skill 
+                appears in a job post, rather than the number of times it is listed in a single document.
+            </p>
+
+            <p>
+                A predefined metadata schema is used for job posting extraction and validation. Every job posting must have 
+                the following mandatory fields: <code>job_id</code>, <code>company</code>, and <code>job_title</code>. Files 
+                missing any required job posting metadata are rejected and logged in the console output.
+            </p>
+
+
+            <!-- ===== GIF ===== -->
+
+            <div class="image-container" style="max-width: 650px;">
+
+                <a
+                    href="assets/images/job_posting_extraction_logging.gif"
+                    data-pswp-width="1195"
+                    data-pswp-height="658"
+                    target="_blank"
+                >
+
+                <img
+                    src="assets/images/job_posting_extraction_logging.gif"
+                    alt="Queue status indicator updating as an already mapped raw skill gets modified"
+                    class="zoomable-image bordered-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 10. Batch job posting extraction running in real time, showing progress logging, 
+                    the extraction run summary, and rejected-file reporting.
+                </div>
+
+            </div>
+
+        
+        </section>
+
+        <!-- ======================= SUBSECTION 3.2 ======================= -->
+
+        <section id="skill-standardization-extraction">
+            <h6>
+                Skill standardization extraction
+            </h6>
+
+            <p>
+                This 
+                <a 
+                    class="project-page-button"
+                    href="https://github.com/Sophia-Dassen/job-postings-analysis/blob/main/scripts/extraction/skill_standardization_pipeline_extraction.py" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                >
+                    <span>
+                        Python script
+                    </span>
+                    
+                    <svg
+                        class="project-page-button-icon"
+                        style="margin-top: 0.5px;"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke="currentColor" stroke-width="5.5"
+                    >
+                        <path fill="none" d="M55.4 32v21.58a1.81 1.81 0 0 1-1.82 1.82H10.42a1.81 1.81 0 0 1-1.82-1.82V10.42a1.81 1.81 0 0 1 1.82-1.82H32" fill="none"></path>
+                        <path fill="none" d="M40.32 8.6H55.4v15.58" fill="none"></path>
+                        <path fill="none" d="M19.32 45.72 54.61 8.91" fill="none"></path>
+                    </svg>
+                </a>
+                extracts three named tables from the Excel skill standardization workbook and writes the results to three separate CSV files:
+            </p>
+
+
+            <ol class="numbered-list" style="margin-left: 20px; margin-top: -20px;">
+                <li>
+                    extracted skill mentions mapped to standardized skills;
+                </li>
+            
+                <li style="margin-top: -6px;">
+                    standardized skills with a classification hierarchy of skill type, category, and subcategory;
+                </li>
+
+                <li style="margin-top: -6px;">
+                    approved skill type, category, and subcategory combinations.
+                </li>
+            </ol>
+
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container" style="max-width: 650px;">
+
+                <a
+                    href="assets/images/skill_standardization_extraction.png"
+                    data-pswp-width="1566"
+                    data-pswp-height="971"
+                    target="_blank"
+                >
+
+                <img
+                    src="assets/images/skill_standardization_extraction.png"
+                    alt="Example of a single preliminary mapping being assigned to diverse job posting
+                    extractions"
+                    class="zoomable-image bordered-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 11. Extracted skill standardization tables, showing the relationships between skill mappings, 
+                    the taxonomy, and approved classification combinations.
+                </div>
+
+            </div>
+
+            <p>
+                The tables contain row-level validation metadata: <code>valid_mapping</code>, <code>valid_standardized_skill</code>,
+                and <code>valid_classification</code>. These fields are included in the CSV exports and later used in SQL Server to 
+                filter out invalid records from analyses.
+            </p>
+
+        
+        </section>
+
+        <!-- ======================= SUBSECTION 3.2 ======================= -->
+
+        <section id="output-dataset-metrics" style="margin-top: 44px;">
+            <h6>
+                Output dataset metrics
+            </h6>
+
+
+            <ul class="bullet-point-list solution-overview-list">
+                <li style="margin-top: 26px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        36 job postings processed
+                    </span>
+                </li>
+            
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        889 skill mentions extracted
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        889 skill mentions standardized
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        158 skill taxonomy records
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        25 skill classification combinations
+                    </span>
+                </li>
+            </ul>
+            
         </section>
 
 
@@ -1115,8 +1454,20 @@ valid_classification = TRUE
                 Standardization output  
             </a>
 
-            <a href="#python-extraction-pipeline" class="toc-link toc-link-level-0">
-                3. Python Extraction Pipeline
+            <a href="#python-data-extraction" class="toc-link toc-link-level-0">
+                3. Python Data Extraction
+            </a>
+
+            <a href="#job-posting-extraction" class="toc-link toc-link-level-1">
+                Job posting extraction  
+            </a>
+
+            <a href="#skill-standardization-extraction" class="toc-link toc-link-level-1">
+                 Skill standardization extraction 
+            </a>
+
+            <a href="#output-dataset-metrics" class="toc-link toc-link-level-1">
+                  Output dataset metrics 
             </a>
 
             <a href="#sql-server-database-design" class="toc-link toc-link-level-0">

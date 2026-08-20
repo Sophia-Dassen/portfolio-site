@@ -727,7 +727,7 @@ html.toc-open {
 .section-title {
   font-size: clamp(32px, 5vw, 44px);
   font-weight: 600;
-  margin-top: 52px;
+  margin-top: 60px;
   margin-bottom: 72px;
   margin-left: -2px;
 }
@@ -784,7 +784,7 @@ h5 {
 
     color: #242424;
 
-    margin-top: 72px;
+    margin-top: 80px;
     margin-bottom: 16px;
 }
 
@@ -2597,7 +2597,7 @@ code[class*="language-"] {
     align-items: center;
     gap: 3px;
 
-    padding-right: 4px;
+    padding-right: 2px;
 
     color: #1F4BD8;
     text-decoration: none;
