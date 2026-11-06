@@ -391,6 +391,12 @@
                         </a>
                     </li>
 
+                    <li>
+                        <a href="#sql-server-database-design">
+                            SQL Server Database Design & Loading
+                        </a>
+                    </li>
+
                 </ol>
 
             </section>
@@ -1291,6 +1297,759 @@ valid_classification = TRUE
         </section>
 
 
+        <!-- ======================= SECTION 4 ======================= --> 
+        
+        <section id="sql-server-database-design">
+            <h5>
+                4. SQL Server Database Design & Loading
+            </h5>
+
+            <p style="margin-top: 28px;">
+                The <code>JobPostingsAnalysis</code> database is hosted in SQL Server and is organized into two schemas – staging and core – each 
+                serving a distinct role in the data pipeline.
+            </p>
+
+            <p>
+                The <code>staging schema</code> preserves the source data imported with each load, including validation metadata, 
+                error messages, and missing or duplicate values. Each load is assigned a unique identifier, enabling the investigation 
+                of data-quality issues across historical loads. Fields such as <code>observed_skill_type</code> and 
+                <code>preliminary_skill</code> also provide insight into the skill standardization process.
+            </p>
+
+            <p>
+                The <code>core schema</code> represents the outcome of a process in which <b>skills are identified → extracted → standardized → stored 
+                in a relational model.</b> It stores data from the latest load that has passed the defined validation and 
+                standardization rules. The data is organized into normalized tables with enforced 
+                relationships and constraints, providing a consistent foundation for downstream skill demand analysis. 
+            </p>
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container" style="max-width: 600px;">
+
+                <a
+                href="assets/images/dataset_load_into_schemas.svg"
+                data-pswp-width="3000"
+                data-pswp-height="2000"
+                target="_blank"
+                >
+
+                <img
+                    src="assets/images/dataset_load_into_schemas.svg"
+                    alt="Skill standardization pipeline architecture"
+                    class="zoomable-image bordered-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 12. SQL Server database layer within the broader ETL pipeline including the input datasets and the
+                    staging and core schemas.
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ======================= SUBSECTION 4.1 ======================= -->
+
+        <section id="staging-schema-design">
+            <h6>
+                Staging schema design
+            </h6>
+
+            <p>
+                The staging schema is defined in a  
+                <a 
+                    class="project-page-button"
+                    href="https://github.com/Sophia-Dassen/job-postings-analysis/blob/main/sql/schema/staging/create_staging_tables.sql" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                >
+                    <span>
+                        SQL script
+                    </span>
+                    
+                    <svg
+                        class="project-page-button-icon"
+                        style="margin-top: 0.5px;"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke="currentColor" stroke-width="5.5"
+                    >
+                        <path fill="none" d="M55.4 32v21.58a1.81 1.81 0 0 1-1.82 1.82H10.42a1.81 1.81 0 0 1-1.82-1.82V10.42a1.81 1.81 0 0 1 1.82-1.82H32" fill="none"></path>
+                        <path fill="none" d="M40.32 8.6H55.4v15.58" fill="none"></path>
+                        <path fill="none" d="M19.32 45.72 54.61 8.91" fill="none"></path>
+                    </svg>
+                </a>
+                that creates <b>four landing tables</b> for the input CSV datasets: 
+            </p>
+
+            <ol class="numbered-list" style="margin-left: 20px; margin-top: -22px;">
+                <li>
+                    <span>
+                        <code>job_posting_metadata:</code> each row represents a job posting and its corresponding metadata,
+                        such as company, location, and job title.
+                    </span>
+                </li>
+            
+                <li style="margin-top: 0px;">
+                    <span>
+                        <code>standardized_raw_skills:</code> each row represents an extracted skill, its standardized form,
+                        and mapping validation metadata.
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span>
+                        <code>skill_taxonomy:</code> each row represents a standardized skill and its classification by skill type,
+                        skill category, and skill subcategory, together with validation metadata.
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span>
+                        <code>skill_classifications:</code> each row represents an approved combination of skill type, category, and
+                        subcategory.
+                    </span>
+                </li>
+            </ol>
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container" style="max-width: 650px;">
+
+                <a
+                href="assets/images/staging_schema.svg"
+                data-pswp-width="2215.5"
+                data-pswp-height="1041"
+                target="_blank"
+                >
+
+                <img
+                    src="assets/images/staging_schema.svg"
+                    alt="Skill standardization pipeline architecture"
+                    class="zoomable-image bordered-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 13. Diagram depicting the staging schema of the SQL Server JobPostingAnalysis database, serving 
+                    as a landing stage for the source input datasets.
+                </div>
+
+            </div>
+
+
+            <p>
+                The staging schema <b>appends each incoming load</b> while preserving previous ones, enabling comparisons between 
+                historical loads and facilitating the investigation of potential data-quality issues. Each record in staging is assigned:
+            </p>
+
+            <ul class="bullet-point-list" style="margin-top: -10px; margin-bottom: 58px;">
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <code>load_run_id:</code> unique identifier generated for each load run, identifying all records 
+                        belonging to the same load. A timestamp alone is insufficient for this purpose since a single load may span
+                        multiple timestamps.
+
+                    </span>
+                </li>
+            
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <code>loaded_at:</code> timestamp recording when each record is loaded, which helps identify the most recent
+                        load through its associated <code>load_run_id</code>.
+                    </span>
+                </li>
+            </ul>      
+
+        </section>
+
+
+        <!-- ======================= SUBSECTION 4.2 ======================= -->
+
+        <section id="loading-source-data-into-staging">
+            <h6>
+                Loading source data into staging
+            </h6>
+            
+            <p>
+                Loading data into the staging schema is executed by a   
+                <a 
+                    class="project-page-button"
+                    href="https://github.com/Sophia-Dassen/job-postings-analysis/blob/main/sql/load/load_staging_data.sql" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                >
+                    <span>
+                        SQL script
+                    </span>
+                    
+                    <svg
+                        class="project-page-button-icon"
+                        style="margin-top: 0.5px;"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke="currentColor" stroke-width="5.5"
+                    >
+                        <path fill="none" d="M55.4 32v21.58a1.81 1.81 0 0 1-1.82 1.82H10.42a1.81 1.81 0 0 1-1.82-1.82V10.42a1.81 1.81 0 0 1 1.82-1.82H32" fill="none"></path>
+                        <path fill="none" d="M40.32 8.6H55.4v15.58" fill="none"></path>
+                        <path fill="none" d="M19.32 45.72 54.61 8.91" fill="none"></path>
+                    </svg>
+                </a>
+                within a single <code>TRANSACTION</code>. If an error occurs at any point during the load, the transaction is 
+                rolled back. This ensures that the source data – consisting of multiple CSV files – is captured as a complete 
+                snapshot at the time of each load, preventing partial data loads.
+            </p>
+
+            <p>
+                First, a new <code>load_run_id</code> is generated which is shared by every record inserted during the current load. 
+                Then, for each staging table:
+            </p>
+
+            <ol class="numbered-list" style="margin-top: -18px; margin-left: 20px; margin-bottom: 58px;">
+                <li>
+                    <span>
+                        A temporary import table is created with the same structure as the source CSV file. Intermediary tables are 
+                        necessary because the source CSVs do not contain the ETL-specific <code>load_run_id</code> field.
+                    </span>
+                </li>
+            
+                <li style="margin-top: 0px;">
+                    <span>
+                        The CSV data is imported into the temporary table using <code>BULK INSERT</code>, with the file path resolved 
+                        through the <code>$(PROJECT_ROOT)</code> variable passed by the Python pipeline orchestrator.
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span>
+                        All records from the temporary table are inserted into the corresponding staging table, with the 
+                        current <code>load_run_id</code> being applied to every row. 
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span>
+                        The temporary import table is dropped before processing the next dataset.
+                    </span>
+                </li>
+            </ol>
+
+            </section>
+
+
+            <!-- ======================= SUBSECTION 4.3 ======================= -->
+
+            <section id="data-quality-across-historical-loads">
+
+                <h6>
+                    Data quality across historical loads
+                </h6>
+
+                <p style="margin-bottom: 10px;">
+                    The following query demonstrates how the staging schema can be used to investigate data quality across 
+                    historical loads. A skill record from the latest load has an invalid mapping, preventing it from being included 
+                    in the final analytical dataset. The validation metadata stored by the staging model helps identify the 
+                    reason for the failure, and comparison with previous successful loads provides historical context. 
+                </p>
+
+            
+            <!-- ===== CODE BLOCK ===== -->
+
+            <div class="expandable-code-block collapsed" style="margin-bottom: 12px;">
+
+                <div class="code-block long-code-block" style="--collapsed-height: 280px;">
+
+                    <pre><code class="language-sql">WITH latest_invalid_records AS (
+	SELECT 
+		job_id,
+		extracted_skill,
+        observed_skill_type
+	FROM staging.standardized_raw_skills
+	-- Identify latest load
+    WHERE load_run_id = (
+        SELECT TOP 1 load_run_id 
+        FROM staging.standardized_raw_skills 
+        ORDER BY loaded_at DESC
+    )
+	  AND valid_mapping = 0
+      AND job_id = 'JP_26' -- Investigate particular job posting
+)
+SELECT 
+	FORMAT(s.loaded_at, 'MMM dd, HH:mm') AS loaded_at,
+	s.job_id,
+	s.extracted_skill AS extracted,
+	s.preliminary_skill AS preliminary,
+	s.standardized_skill AS standardized,
+	s.valid_mapping,
+	s.error_message,
+	CONCAT(LEFT(CONVERT(VARCHAR(36), s.load_run_id), 8), '...') AS load_run_id
+FROM latest_invalid_records AS l
+LEFT JOIN staging.standardized_raw_skills AS s
+	ON l.job_id = s.job_id
+	AND l.extracted_skill = s.extracted_skill
+	AND ISNULL(l.observed_skill_type, '') = ISNULL(s.observed_skill_type, '')
+ORDER BY s.loaded_at;
+
+</code></pre>
+
+                </div>
+        
+                <button class="expand-code-button">
+
+                    <span class="expand-code-label"></span>
+
+                    <svg
+                        class="expand-code-chevron"
+                        preserveAspectRatio="xMidYMid meet"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="6 8.59 12 7.41"
+                        aria-hidden="true"
+                    >
+                        <path
+                            fill="currentColor"
+                            d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+                        ></path>
+                    </svg>
+
+                </button>
+
+            </div> 
+
+            <p style="margin-bottom: 10px;">
+                Results:
+            </p>
+
+            <div class="code-block txt" style="padding-block: 12px; margin-bottom: 58px;">
+
+                    <pre style="width: max-content;"><code class="txt">loaded_at      job_id  extracted  preliminary  standardized  valid_mapping  error_message              load_run_id
+-------------  ------  ---------  -----------  ------------  -------------  -----------------------    -----------
+Oct 11, 12:42  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       497D7976...
+Oct 11, 18:53  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       CB81D73E...
+Oct 12, 09:35  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       2B8A9816...
+Oct 12, 09:37  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       712B388A...
+Oct 12, 11:00  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       4DEFD1AE...
+Oct 12, 12:15  JP_26   Tableau    <span class="sql-null">NULL</span>         <span class="sql-null">NULL</span>          0              Empty preliminary skill    CFAA3A25...
+</code></pre>
+
+            </div>
+
+        </section>
+
+
+        <!-- ======================= SUBSECTION 4.4 ======================= -->
+
+        <section id="core-schema-design">
+            <h6>
+                Core schema design
+            </h6>
+
+            <p>
+                The core schema is defined in a  
+                <a 
+                    class="project-page-button"
+                    href="https://github.com/Sophia-Dassen/job-postings-analysis/blob/main/sql/schema/core/create_core_tables.sql" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                >
+                    <span>
+                        SQL script
+                    </span>
+                    
+                    <svg
+                        class="project-page-button-icon"
+                        style="margin-top: 0.5px;"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke="currentColor" stroke-width="5.5"
+                    >
+                        <path fill="none" d="M55.4 32v21.58a1.81 1.81 0 0 1-1.82 1.82H10.42a1.81 1.81 0 0 1-1.82-1.82V10.42a1.81 1.81 0 0 1 1.82-1.82H32" fill="none"></path>
+                        <path fill="none" d="M40.32 8.6H55.4v15.58" fill="none"></path>
+                        <path fill="none" d="M19.32 45.72 54.61 8.91" fill="none"></path>
+                    </svg>
+                </a>
+                that creates <b>six normalized relational tables</b>: 
+            </p>
+
+            <ol class="numbered-list" style="margin-left: 20px; margin-top: -22px; margin-bottom: 38px;">
+                <li>
+                    <span>
+                        <code>companies:</code> each row represents a unique company.
+                    </span>
+                </li>
+            
+                <li style="margin-top: 0px;">
+                    <span>
+                        <code>locations:</code> each row represents a unique location, defined by city and country, 
+                        with an optional region.
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span>
+                        <code>job_postings:</code> each row represents a unique job posting, defined at least by job ID, 
+                        job title, company, and location.
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span>
+                        <code>skill_classifications:</code> each row represents an approved combination of skill type 
+                        (hard or soft), skill category, and subcategory.
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span>
+                        <code>standardized_skills:</code> each row represents a unique standardized skill and its 
+                        classification by skill type, skill category, and skill subcategory.
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span>
+                        <code>skill_mentions:</code> each row represents a unique skill mention, defined by the job 
+                        posting it occurred in, the original skill phrase extracted from the job posting, and the 
+                        standardized skill assigned during standardization.
+                    </span>
+                </li>
+            </ol>
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container" style="max-width: 650px;">
+
+                <a
+                href="assets/images/core_schema.svg"
+                data-pswp-width="2064"
+                data-pswp-height="1041"
+                target="_blank"
+                >
+
+                <img
+                    src="assets/images/core_schema.svg"
+                    alt="Skill standardization pipeline architecture"
+                    class="zoomable-image bordered-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 14. Diagram depicting the core schema of the SQL Server JobPostingAnalysis database, providing
+                    normalized and validated relational data ready for analysis.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ======================= SUBSECTION 4.5 ======================= -->
+
+        <section id="loading-data-into-core" style="margin-top: 58px;">
+            <h6>
+                Loading data into core
+            </h6>
+
+            <p>
+                Loading data into the core schema is performed in two phases within a single    
+                <a 
+                    class="project-page-button"
+                    href="https://github.com/Sophia-Dassen/job-postings-analysis/blob/main/sql/load/load_core_tables.sql" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                >
+                    <span>
+                        SQL script
+                    </span>
+                    
+                    <svg
+                        class="project-page-button-icon"
+                        style="margin-top: 0.5px;"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke="currentColor" stroke-width="5.5"
+                    >
+                        <path fill="none" d="M55.4 32v21.58a1.81 1.81 0 0 1-1.82 1.82H10.42a1.81 1.81 0 0 1-1.82-1.82V10.42a1.81 1.81 0 0 1 1.82-1.82H32" fill="none"></path>
+                        <path fill="none" d="M40.32 8.6H55.4v15.58" fill="none"></path>
+                        <path fill="none" d="M19.32 45.72 54.61 8.91" fill="none"></path>
+                    </svg>
+                </a>
+                :
+            </p>
+
+            <ul class="bullet-point-list">
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Phase 1 = delete all stale or invalid records from core.
+                    </span>
+                </li>
+            
+                <li style="margin-top: 4px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Phase 2 = load the newest records from staging that are not present in core.
+                    </span>
+                </li>
+            </ul>    
+
+            <p>
+                The full load script is executed within a single <code>TRANSACTION</code>, so that if an error occurs at 
+                any point during the load, the entire transaction is rolled back. This prevents partial deletion or insertion
+                of data, ensuring that the core schema is a complete representation of the latest validated and normalized data. 
+            </p>
+
+            <p style="font-size: 16px; font-weight: 700; margin-top: 36px; margin-bottom: 10px;">
+                Phase 1 (Deletion)
+            </p>
+
+            <p style="margin-bottom: 2px;">
+                Before loading the latest staging records, the script first <b>deletes</b> all records from core 
+                that have become stale or invalid. 
+            </p>
+
+            <div class="validation-table-wrapper">
+                <table class="validation-table core-synch-table">
+
+                    <thead>
+                        <tr>
+                            <th style="width: 75px;">Term</th>
+                            <th>Meaning</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr style="background: #ffffff;">
+                            <td style="width: 75px; font-weight: 600;">Stale</td>
+                            <td>A core record no longer has a corresponding record in the latest staging load.<br>
+
+                            <div class="code-block" style="padding: 12px 12px; margin-top: 16px; margin-bottom: 4px;">
+
+                <pre><code class="language-sql">-- Delete stale companies 
+DELETE c
+FROM core.companies AS c
+WHERE NOT EXISTS (
+   SELECT 1 
+   FROM staging.job_posting_metadata AS s
+   WHERE s.company = c.company
+      AND s.load_run_id = @load_run_id	-- Latest staging load
+);
+</code></pre>
+            </div></td>
+                        </tr>
+
+                        <tr style="background: #ffffff;">
+                            <td style="width: 75px; font-weight: 600;">Invalid</td>
+                            <td>A core record has a corresponding record in the latest staging load but has failed
+                                validation in the upstream skill standardization process. Invalid records are identified
+                                using the validation flags imported into staging:<br>
+
+                                <div class="code-block" style="padding: 12px 12px; margin-top: 16px; margin-bottom: 4px;">
+                <pre><code class="language-sql">-- staging.standardized_raw_skills 
+valid_mapping = 0
+
+-- staging.skill_taxonomy
+valid_standardized_skill = 0
+valid_classification = 0
+</code></pre>
+            </div>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            
+
+            <p>
+                <i>Example:</i> Job posting <code>JP_09</code> is temporarily excluded from the source dataset to test the 
+                synchronization logic. As a result, the job posting and all of its associated skill mentions (15) become 
+                stale records in core. Since <code>Nexora Consulting</code> has no other job postings in 
+                the dataset, the company becomes stale as well. The script deletes these stale records in dependency order, 
+                producing the following console output:
+            </p>
+
+            
+            <div class="expandable-code-block collapsed" style="margin-top: -20px; margin-bottom: 58px;">
+
+            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 350px;">
+
+                    <pre><code class="txt">=========================================
+Synchronize core with latest staging load
+=========================================
+
+Synchronizing skill mentions...
+- Skill mentions linked to stale job postings:           15 deleted
+- Skill mentions linked to stale standardized skills:    0 deleted
+- Skill mentions linked to invalid standardized skills:  0 deleted
+- Stale skill mentions:                                  0 deleted
+- Invalid skill mentions:                                0 deleted
+
+Synchronizing job postings...
+- Stale job postings:          1 deleted
+
+Synchronizing companies...
+- Stale companies:             1 deleted
+
+Synchronizing locations...
+- Stale locations:             0 deleted
+
+Synchronizing standardized skills...
+- Stale standardized skills:   0 deleted
+- Invalid standardized skills: 0 deleted
+
+Synchronizing skill classifications...
+- Stale skill classifications: 0 deleted
+
+</code></pre>
+
+            </div>
+
+            <button class="expand-code-button">
+
+                    <span class="expand-code-label"></span>
+
+                    <svg
+                        class="expand-code-chevron"
+                        preserveAspectRatio="xMidYMid meet"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="6 8.59 12 7.41"
+                        aria-hidden="true"
+                    >
+                        <path
+                            fill="currentColor"
+                            d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+                        ></path>
+                    </svg>
+
+                </button>
+            </div>
+
+            <p style="font-size: 16px; font-weight: 700; margin-top: 36px; margin-bottom: 10px;">
+                Phase 2 (Insertion)
+            </p>
+
+            <p>
+                After stale and invalid records are deleted from core, the script populates the core tables using <b>incremental 
+                loading</b>: only those records are inserted from the latest staging load that are not present core. Insert operations 
+                respect the defined <code>UNIQUE</code>, <code>NOT NULL</code>, and referential integrity constraints while transforming 
+                data from the four staging tables into the six normalized core tables.
+            </p>
+
+            <div class="code-block" style="padding-block: 12px 18px; margin-bottom: 38px;">
+
+                <pre><code class="language-sql">-- Load core.companies 
+INSERT INTO core.companies (
+    company
+)
+SELECT DISTINCT
+    s.company
+FROM staging.job_posting_metadata AS s
+LEFT JOIN core.companies AS c
+    ON s.company = c.company
+WHERE c.company_id IS NULL
+    AND s.load_run_id = @load_run_id; -- Latest staging load
+</code></pre>
+
+            </div>
+
+            <p>
+                <i>Example (continued):</i> Once job posting <code>JP_09</code> is added back into the source dataset, it is 
+                included in the latest staging load. The job posting, its 15 skill mentions, and the company are identified as new 
+                records and inserted into the core tables in dependency order, producing the following console output:
+            </p>
+
+            <!-- ===== CODE BLOCK ===== -->
+
+            <div class="code-block txt" style="padding-block: 12px 18px; margin-top: -12px; margin-bottom: 58px;">
+
+                    <pre style="width: max-content;"><code class="txt" style="font-size: 13.5px">==========================================
+Load data into core tables
+==========================================
+
+Companies:                      1 inserted
+Locations:                      0 inserted
+Job postings:                   1 inserted
+Skill classifications:          0 inserted
+Standardized skills:            0 inserted
+Skill mentions:                 15 inserted
+
+[OK] Successfully loaded all core tables.
+Load run ID: A23BDB3E-E74B-4CFC-BBAF-37E9EED3EE01
+</code></pre>
+
+            </div>
+
+        </section>
+
+
+        <!-- ======================= SUBSECTION 4.6 ======================= -->
+
+        <section id="example-walk-through" style="margin-top: 58px;">
+            <h6>
+                Example walk-through
+            </h6>
+
+            <p>
+                The diagram below illustrates how data flows through the ETL pipeline by tracing a single, concrete skill mention. 
+                <span class="turquoise-highlight">PowerBI</span> is highlighted and extracted from <code>JP_27</code> along with the 
+                job posting’s metadata. PowerBI enters the skill standardization workbook and is standardized as <code>Power BI</code>, 
+                while Power BI is classified as a <code>hard</code> skill, a <code>Tool/Technology</code>, and an 
+                <code>Analytics/BI tool</code>. 
+
+            </p>
+
+            <p>
+                The extracted datasets are loaded into the SQL Server database’s staging schema and then transformed into 
+                six relational tables in core. The resulting model provides a validated, consistent foundation for querying 
+                skill demand across job postings, companies, and skill classifications.
+            </p>
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container large-image">
+
+                <a
+                    href="assets/images/ETL_pipeline_database_focus.svg"
+                    data-pswp-width="2100"
+                    data-pswp-height="1400"
+                    target="_blank"
+                >
+
+                <img
+                    src="assets/images/ETL_pipeline_database_focus.png"
+                    alt="Diagram of the ETL process with a focus a database focus"
+                    class="zoomable-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 15. Data flowing through the ETL pipeline with a focus on the SQL Server database, showing 
+                    core schema tables with example data.
+                </div>
+
+            </div>
+
+
+        </section>
+
+
     </div>
 
   </main>
@@ -1374,6 +2133,34 @@ valid_classification = TRUE
                   Output dataset metrics 
             </a>
 
+            <a href="#sql-server-database-design" class="toc-link toc-link-level-0">
+                4. SQL Server Database Design & Loading
+            </a>
+
+            <a href="#staging-schema-design" class="toc-link toc-link-level-1">
+                  Staging schema design 
+            </a>
+
+            <a href="#loading-source-data-into-staging" class="toc-link toc-link-level-1">
+                  Loading source data into staging 
+            </a>
+
+            <a href="#data-quality-across-historical-loads" class="toc-link toc-link-level-1">
+                  Data quality across historical loads 
+            </a>
+
+            <a href="#core-schema-design" class="toc-link toc-link-level-1">
+                  Core schema design 
+            </a>
+
+            <a href="#loading-data-into-core" class="toc-link toc-link-level-1">
+                  Loading data into core 
+            </a>
+
+            <a href="#example-walk-through" class="toc-link toc-link-level-1">
+                  Example walk-through 
+            </a>
+
         </nav>
 
     </aside>
@@ -1397,6 +2184,7 @@ valid_classification = TRUE
     <script src="../shared/js/expandable-code-blocks.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/prismjs/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs/components/prism-sql.min.js"></script>
 
 
     <script>
@@ -1412,12 +2200,33 @@ valid_classification = TRUE
 
         excelString: /"[^"]*"/,
 
-        excelNumber: /\b-?\d+(?:\.\d+)?%?\b/,
+        SQLNumber: /\b-?\d+(?:\.\d+)?%?\b/,
 
-        excelLamba: /\b(?:IS_VALID_RAW_SKILL|IS_UNIQUE_RAW_SKILL|IS_EMPTY|IS_MAPPED_PRELIMINARY_SKILL|IS_VALID_STANDARDIZED_SKILL|IS_VALID_SKILL_CLASSIFICATION|EXPECTED_STANDARDIZED_SKILL_LOOKUP_RESULT)\b/
+        excelLambda: /\b(?:IS_VALID_RAW_SKILL|IS_UNIQUE_RAW_SKILL|IS_EMPTY|IS_MAPPED_PRELIMINARY_SKILL|IS_VALID_STANDARDIZED_SKILL|IS_VALID_SKILL_CLASSIFICATION|EXPECTED_STANDARDIZED_SKILL_LOOKUP_RESULT)\b/
 
         };
 
+    </script>
+
+    <script>
+        Prism.languages.sql.comment = [
+            {
+                pattern: /\/\*[\s\S]*?\*\//,
+                greedy: true
+            },
+            {
+                pattern: /(^|[^\\])--.*/,
+                greedy: true
+            }
+        ];
+    </script>
+
+    <script>
+        Prism.languages.sql.variable = /@@?\w+/;
+    </script>
+
+    <script>
+        Prism.languages.sql.tempTable = /#\w+/;
     </script>
 
     <footer class="site-footer">

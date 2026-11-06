@@ -1129,14 +1129,18 @@ code {
   opacity: 0;
 }
 
+.txt {
+    overflow-x: auto;
+}
+
+.sql-null {
+    color: maroon;
+}
 
 /* ========================================= */
 /* Code syntax highlighting with Prism */
 /* ========================================= */
-/*
-.token.function {
-   color: #1d5fda; 
-} */
+
 
 .token.excelString {
   color: #1A7F37;
@@ -1146,13 +1150,26 @@ code {
   color: #6b2ae3;
 }
 
-.token.excelLamba {
+.token.excelLambda {
   color: #930a6f;
 }
 
 .token.comment {
   color: #8B949E;
   font-style: italic;
+}
+
+.language-sql .token.variable {
+    color: #f16507;
+}
+
+.language-sql .token.operator {
+    color: #b62921;
+}
+
+code.language-sql .token.tempTable {
+    color: #14c472;
+    font-style: normal;
 }
 
 /* ========================================= */
