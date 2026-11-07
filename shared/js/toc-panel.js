@@ -52,8 +52,8 @@ tocPanelLinks.forEach(link => {
             top:
                 target.getBoundingClientRect().top +
                 window.scrollY -
-                90,
-            behavior: 'smooth'
+                75,
+            behavior: "instant",
         });
 
         setTimeout(closeTOC, 120);
