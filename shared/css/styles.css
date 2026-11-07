@@ -1733,9 +1733,9 @@ code[class*="language-"] {
 
     font-size: clamp(20px, 2vw, 21px);
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.4;
 
-    min-height: 2.6em; /* enough for two-lines */
+    min-height: 2.8em; /* enough for two-lines */
 
 }
 
@@ -1767,11 +1767,28 @@ code[class*="language-"] {
 
 }
 
+.project-card-CTA-coming-soon {
+    margin-top: auto;
+
+    padding-top: 14px;
+
+    color: #4f576c;
+    font-style: italic;
+
+    text-decoration: none;
+}
+
 /* Project card hover effects */
 
 .project-card:hover::before {
 
     border-color: #0b4cff;
+
+}
+
+.project-card-coming-soon:hover::before {
+
+    border-color: #ffffff;
 
 }
 
