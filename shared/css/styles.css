@@ -1204,6 +1204,7 @@ code[class*="language-"] {
 
 .image-container {
     width: 100%;
+    height: auto;
 
     margin-top: clamp(42px, 8vw, 52px);
     margin-bottom: clamp(42px, 8vw, 62px); 
@@ -1216,7 +1217,7 @@ code[class*="language-"] {
 }
 
 .large-image {
-  max-width: 580px;
+  max-width: 600px;
 }
 
 .image-caption {
