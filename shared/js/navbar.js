@@ -201,7 +201,18 @@ if (navbar) {
                 'top-navbar-hidden'
             );
 
+            if (floatingTocButton) {
+
+                floatingTocButton.classList.remove(
+                    'floating-toc-button-visible'
+                );
+
+            }   
+
             navbarVisible = true;
+
+            downScrollAccumulated = 0;
+            upScrollAccumulated = 0;
         }
 
         lastScrollY =

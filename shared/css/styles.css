@@ -315,7 +315,7 @@ img {
 .top-navbar {
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 1200;
 
   width: 100%;
 
