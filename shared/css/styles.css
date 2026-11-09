@@ -1009,6 +1009,20 @@ code {
   line-height: 1.6;
 }
 
+
+.indented-code-block {
+    margin-left: 28px;
+}
+
+@media (max-width: 500px) {
+
+    .indented-code-block {
+        margin-left: 0px;
+    }
+
+}
+
+
 /* ========================================= */
 /* Code Block */
 /* ========================================= */
@@ -1129,10 +1143,15 @@ code {
 
 .txt {
     overflow-x: auto;
+    font-size: clamp(13px, 1.9vw, 14.5px) !important;
 }
 
 .sql-null {
     color: maroon;
+}
+
+.console-title {
+    color: #3a6e98;
 }
 
 /* ========================================= */
@@ -1163,12 +1182,14 @@ code {
 
 .language-sql .token.operator {
     color: #b62921;
+    background-color: rgba(255, 255, 255, 0);
 }
 
 code.language-sql .token.tempTable {
     color: #14c472;
     font-style: normal;
 }
+
 
 /* ========================================= */
 /* Prism Override */

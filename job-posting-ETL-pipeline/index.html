@@ -38,7 +38,7 @@
     >
 
     <!-- shared/shared.css -->
-    <link rel="stylesheet" href="../shared/css/styles.css?v=20261109.2">
+    <link rel="stylesheet" href="../shared/css/styles.css?v=20261109.3">
 
     <!-- Prism for syntax highlighting -->
     <link
@@ -1388,7 +1388,7 @@ valid_classification = TRUE
                 that creates <b>four landing tables</b> for the input CSV datasets: 
             </p>
 
-            <ol class="numbered-list" style="margin-left: 20px; margin-top: -22px;">
+            <ol class="numbered-list" style="margin-left: 20px; margin-top: -16px;">
                 <li>
                     <span>
                         <code>job_posting_metadata:</code> each row represents a job posting and its corresponding metadata,
@@ -1451,7 +1451,7 @@ valid_classification = TRUE
                 historical loads and facilitating the investigation of potential data-quality issues. Each record in staging is assigned:
             </p>
 
-            <ul class="bullet-point-list" style="margin-top: -10px; margin-bottom: 58px;">
+            <ul class="bullet-point-list" style="margin-top: -14px; margin-bottom: 58px;">
                 <li>
                     <span class="bullet">&bull;</span>
                     <span class="bullet-text">
@@ -1629,14 +1629,12 @@ ORDER BY s.loaded_at;
                 Results:
             </p>
 
-            <div class="code-block txt" style="padding-block: 12px; margin-bottom: 58px;">
+            <div class="code-block txt" style="padding-block: 12px 12px; margin-bottom: 58px;">
 
-                    <pre style="width: max-content;"><code class="txt">loaded_at      job_id  extracted  preliminary  standardized  valid_mapping  error_message              load_run_id
+                    <pre><code class="txt">loaded_at      job_id  extracted  preliminary  standardized  valid_mapping  error_message              load_run_id
 -------------  ------  ---------  -----------  ------------  -------------  -----------------------    -----------
 Oct 11, 12:42  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       497D7976...
 Oct 11, 18:53  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       CB81D73E...
-Oct 12, 09:35  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       2B8A9816...
-Oct 12, 09:37  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       712B388A...
 Oct 12, 11:00  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       4DEFD1AE...
 Oct 12, 12:15  JP_26   Tableau    <span class="sql-null">NULL</span>         <span class="sql-null">NULL</span>          0              Empty preliminary skill    CFAA3A25...
 </code></pre>
@@ -1680,7 +1678,7 @@ Oct 12, 12:15  JP_26   Tableau    <span class="sql-null">NULL</span>         <sp
                 that creates <b>six normalized relational tables</b>: 
             </p>
 
-            <ol class="numbered-list" style="margin-left: 20px; margin-top: -22px; margin-bottom: 38px;">
+            <ol class="numbered-list" style="margin-left: 20px; margin-top: -16px; margin-bottom: 38px;">
                 <li>
                     <span>
                         <code>companies:</code> each row represents a unique company.
@@ -1819,24 +1817,16 @@ Oct 12, 12:15  JP_26   Tableau    <span class="sql-null">NULL</span>         <sp
                 that have become stale or invalid. 
             </p>
 
-            <div class="validation-table-wrapper">
-                <table class="validation-table core-synch-table">
-
-                    <thead>
-                        <tr>
-                            <th style="width: 75px;">Term</th>
-                            <th>Meaning</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        <tr style="background: #ffffff;">
-                            <td style="width: 75px; font-weight: 600;">Stale</td>
-                            <td>A core record no longer has a corresponding record in the latest staging load.<br>
-
-                            <div class="code-block" style="padding: 12px 12px; margin-top: 16px; margin-bottom: 4px;">
-
+            <ul class="bullet-point-list" style="margin-top: 16px;">
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Stale:</b> A core record no longer has a corresponding record in the latest staging load.
+                    </span>
+                </li>
+            </ul>
+                    
+            <div class="code-block indented-code-block" style="margin-top: -16px; padding-block: 14px 22px;">
                 <pre><code class="language-sql">-- Delete stale companies 
 DELETE c
 FROM core.companies AS c
@@ -1845,18 +1835,21 @@ WHERE NOT EXISTS (
    FROM staging.job_posting_metadata AS s
    WHERE s.company = c.company
       AND s.load_run_id = @load_run_id	-- Latest staging load
-);
-</code></pre>
-            </div></td>
-                        </tr>
+);</code></pre>
+            </div>
+               
+            <ul class="bullet-point-list" style="margin-top: 24px;">
+                <li style="margin-top: 14px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Invalid</b>: A core record has a corresponding record in the latest staging load but has 
+                        failed validation in the upstream skill standardization process. Invalid records are identified
+                        using the validation flags imported into staging:
+                    </span>
+                </li>
+            </ul>  
 
-                        <tr style="background: #ffffff;">
-                            <td style="width: 75px; font-weight: 600;">Invalid</td>
-                            <td>A core record has a corresponding record in the latest staging load but has failed
-                                validation in the upstream skill standardization process. Invalid records are identified
-                                using the validation flags imported into staging:<br>
-
-                                <div class="code-block" style="padding: 12px 12px; margin-top: 16px; margin-bottom: 4px;">
+            <div class="code-block indented-code-block" style="margin-top: -16px; margin-bottom: 4px; padding-block: 14px 16px; ">
                 <pre><code class="language-sql">-- staging.standardized_raw_skills 
 valid_mapping = 0
 
@@ -1865,17 +1858,9 @@ valid_standardized_skill = 0
 valid_classification = 0
 </code></pre>
             </div>
-                            </td>
-                        </tr>
-
-                    </tbody>
-
-                </table>
-            </div>
-
             
 
-            <p>
+            <p style="margin-top: 40px;">
                 <i>Example:</i> Job posting <code>JP_09</code> is temporarily excluded from the source dataset to test the 
                 synchronization logic. As a result, the job posting and all of its associated skill mentions (15) become 
                 stale records in core. Since <code>Nexora Consulting</code> has no other job postings in 
@@ -1886,11 +1871,11 @@ valid_classification = 0
             
             <div class="expandable-code-block collapsed" style="margin-top: -20px; margin-bottom: 58px;">
 
-            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 350px;">
+            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 310px;">
 
-                    <pre><code class="txt">=========================================
+                    <pre><code class="txt"><span class="console-title">=========================================
 Synchronize core with latest staging load
-=========================================
+=========================================</span>
 
 Synchronizing skill mentions...
 - Skill mentions linked to stale job postings:           15 deleted
@@ -1950,7 +1935,7 @@ Synchronizing skill classifications...
                 data from the four staging tables into the six normalized core tables.
             </p>
 
-            <div class="code-block" style="padding-block: 12px 18px; margin-bottom: 38px;">
+            <div class="code-block" style="padding-block: 14px 4px; margin-bottom: 38px;">
 
                 <pre><code class="language-sql">-- Load core.companies 
 INSERT INTO core.companies (
@@ -1963,6 +1948,7 @@ LEFT JOIN core.companies AS c
     ON s.company = c.company
 WHERE c.company_id IS NULL
     AND s.load_run_id = @load_run_id; -- Latest staging load
+
 </code></pre>
 
             </div>
@@ -1975,11 +1961,11 @@ WHERE c.company_id IS NULL
 
             <!-- ===== CODE BLOCK ===== -->
 
-            <div class="code-block txt" style="padding-block: 12px 18px; margin-top: -12px; margin-bottom: 58px;">
+            <div class="code-block txt" style="padding-block: 10px 4px; margin-top: -14px; margin-bottom: 58px;">
 
-                    <pre style="width: max-content;"><code class="txt" style="font-size: 13.5px">==========================================
+                    <pre><code class="txt"><span class="console-title">==========================================
 Load data into core tables
-==========================================
+==========================================</span>
 
 Companies:                      1 inserted
 Locations:                      0 inserted
@@ -1990,6 +1976,7 @@ Skill mentions:                 15 inserted
 
 [OK] Successfully loaded all core tables.
 Load run ID: A23BDB3E-E74B-4CFC-BBAF-37E9EED3EE01
+
 </code></pre>
 
             </div>
