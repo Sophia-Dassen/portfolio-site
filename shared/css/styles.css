@@ -864,7 +864,7 @@ p {
     margin-top: -14px;
 }
 
-.numbered-list li {
+.numbered-list > li {
     counter-increment: step;
     display: grid;
     grid-template-columns: 10px auto;
@@ -873,8 +873,12 @@ p {
     margin-bottom: 8px;
 }
 
-.numbered-list li::before {
+.numbered-list > li::before {
     content: counter(step) ".";
+}
+
+.numbered-list > li > div {
+    min-width: 0;
 }
 
 .alpha-list li::before {

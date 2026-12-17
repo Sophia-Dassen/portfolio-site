@@ -232,88 +232,78 @@
                 Project Overview
             </h4>
 
-
-            <p style="font-size: 17px; font-weight: 700; margin-top: 48px;">
-                Core Features
+            <p>
+                Analyzing skill demand across job postings requires a process for extracting skill mentions, standardizing 
+                them into analysis-ready forms, and storing the results to enable analysis across companies, locations, and 
+                skill categories.  
             </p>
 
-            <!-- <ul class="bullet-point-list solution-overview-list">
-                <li style="margin-top: 26px;">
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        
-                    </span>
-                </li>
-            
-                <li>
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        
-                    </span>
-                </li>
-            
-            </ul> -->
-
-            <p style="font-size: 17px; font-weight: 700; margin-top: 48px;">
-                Key Technologies
-            </p>
-<!-- 
-            <ul class="bullet-point-list solution-overview-list">
-                <li style="margin-top: 26px;">
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        
-                    </span>
-                </li>
-            
-                <li>
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        
-                    </span>
-                </li>
-            
-            </ul> -->
-
-            <p style="font-size: 17px; font-weight: 700; margin-top: 48px;">
-                Pipeline Metrics
+            <p>
+                This reproducible <code>job-postings-analysis</code> project implements an <b>ETL pipeline</b> that:
             </p>
 
-            <!-- <ul class="bullet-point-list solution-overview-list">
-                <li style="margin-top: 26px;">
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        
-                    </span>
-                </li>
-            
+            <ol class="numbered-list">
                 <li>
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        889 extracted skill mentions
-                    </span>
+                    <div>
+                        <b>Extracts</b> highlighted skill phrases and job posting metadata (company, job title, location, etc.) from 
+                        Word documents using <b>Python</b>.
+                    </div>
                 </li>
-            
-                <li>
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        
-                    </span>
-                </li>
-            </ul>-->
 
-    
-            <div class="image-container" style="max-width: 650px;">
+                <li style="margin-top: 12px;">
+                    <div>
+                        <b>Transforms</b> raw skill mentions into standardized, taxonomy-aligned skills, classified by skill type, 
+                        category, and subcategory, using an <b>Excel</b>-based standardization system. Python subsequently extracts 
+                        the workbook's structured tables.
+                    </div>
+                </li>
+
+                <li style="margin-top: 12px;">
+                    <div>
+                        <b>Loads</b> the data into an <b>SQL Server</b> database organized into two schemas:
+                        
+                        <ul class="bullet-point-list" style="margin-top: 6px; padding-left: 0px">
+                            <li>
+                                <span class="bullet">&bull;</span>
+                                <span class="bullet-text">
+                                    <code>staging</code> preserves data from each load, enabling historical traceability and data-quality investigation; 
+                                </span>
+                            </li>
+
+                            <li style="margin-top: 4px;">
+                                <span class="bullet">&bull;</span>
+                                <span class="bullet-text">
+                                    <code>core</code> stores the latest validated and standardized records in a normalized relational 
+                                    model with enforced relationships and constraints.
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            </ol>
+
+            <p>
+                The project repository includes a synthetic job posting dataset that is used in the default <code>demo</code> run mode. 
+                Users can also supply their own job posting dataset, complete the necessary skill standardization, and switch to 
+                <code>custom</code> mode by configuring the <code>PIPELINE_RUN_MODE</code> environment variable. Both modes are 
+                executed by a single orchestrator, <code>run_pipeline.py</code>, using mode-specific configuration, input data, 
+                and database targets.
+            </p>
+
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container" style="max-width: 600px;">
 
                 <a
-                href="assets/images/job-posting-ETL-pipeline-diagram.svg?v=2"
+                href="assets/images/job-posting-ETL-pipeline-diagram.svg?v=3"
                 data-pswp-width="1500"
                 data-pswp-height="1000"
                 target="_blank"
                 >
 
                 <img
-                    src="assets/images/job-posting-ETL-pipeline-diagram.webp?v=2"
+                    src="assets/images/job-posting-ETL-pipeline-diagram.webp?v=3"
                     alt="Diagram of ETL Pipeline for Job Posting Skill Mentions"
                     class="zoomable-image bordered-image"
                     loading="lazy"
@@ -325,6 +315,148 @@
                     Figure 1. ETL pipeline for job posting skill mentions including input documents, Python extraction,
                     skill standardization workbook, and SQL Server staging and core schemas.
                 </div>
+            
+            </div>
+
+
+            <p style="font-size: 17px; font-weight: 700; margin-top: 48px;">
+                Core Features
+            </p>
+
+            <ul class="bullet-point-list solution-overview-list" style="margin-top: -12px;">
+                <li style="margin-top: 26px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Automated end-to-end ETL pipeline.</b> Extracts job posting metadata and highlighted skill mentions 
+                        from Word documents, processes the skill standardization workbook, and loads structured datasets into 
+                        SQL Server.
+                    </span>
+                </li>
+            
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Two-stage, taxonomy-driven skill standardization.</b> Maps diverse raw skill mentions through a 
+                        preliminary mapping layer into standardized skills, enriched with a hierarchical classification of 
+                        skill type, category, and subcategory.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Data validation and quality tracking.</b> Applies validation rules throughout the standardization 
+                        process while preserving row-level validation flags and error metadata to identify and investigate invalid 
+                        records.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Historical staging loads and traceability.</b> Preserves snapshots of each load in the SQL Server staging 
+                        schema, using unique load identifiers to support data-quality investigation across historical imports.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Normalized core data model with synchronization.</b> Maintains six relational tables with enforced 
+                        constraints, synchronizing the core dataset by removing stale or invalid records and inserting new valid records 
+                        from the latest staging load.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Reproducible, dual-mode execution.</b> Supports user-provided job postings in addition to the default
+                        synthetic dataset, with both modes executed through a single configurable orchestrator with automatic database 
+                        setup or refresh.
+                    </span>
+                </li>
+            
+            </ul>
+
+            <p style="font-size: 17px; font-weight: 700; margin-top: 48px;">
+                Key Technologies
+            </p>
+
+            <ul class="bullet-point-list solution-overview-list" style="margin-top: -12px;">
+                <li style="margin-top: 26px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Python 3.13:</b> Data extraction, pipeline orchestration, and libraries including 
+                        <code>python-docx</code>, <code>openpyxl</code>, <code>pandas</code>, and <code>pyodbc</code>
+                    </span>
+                </li>
+            
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Microsoft Excel:</b> Power Query, structured tables, dynamic array formulas, and interactive dashboard.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Microsoft SQL Server:</b> T-SQL, relational database design, transactional loading, and SQLCMD scripting.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Data formats:</b> CSV, XLSX, and DOCX.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <b>Version control:</b> Git and GitHub.
+                    </span>
+                </li>
+            
+            </ul>
+
+
+            <p style="font-size: 17px; font-weight: 700; margin-top: 48px;">
+                Pipeline Summary 
+            </p>
+
+            <p style="margin-top: -14px;">
+                Example output from a successful run using the synthetic <code>demo</code> dataset:
+            </p>
+
+            <div class="code-block" style="padding: 20px 18px 28px 18px; margin-top: -12px;">
+
+                    <pre><code class="txt"><span class="console-title">Job Posting Extraction
+======================</span>
+Processed job postings : 35 / 36
+Rejected files         : 1
+Skills extracted       : 877
+
+
+<span class="console-title">Skill Standardization Workbook Extraction
+=========================================</span>
+Valid mappings         : 876 / 889
+Invalid mappings       : 13
+Skill taxonomy records : 158
+Skill classifications  : 25
+
+
+<span class="console-title">Database (Core schema)
+======================</span>
+Job postings           : 35
+Companies              : 31
+Locations              : 6
+Skill mentions         : 876
+Standardized skills    : 158
+Skill classifications  : 25
+</code></pre>
 
             </div>
 
