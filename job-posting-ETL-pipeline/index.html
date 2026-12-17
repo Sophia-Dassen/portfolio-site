@@ -614,6 +614,80 @@ data models
         
         </section>
 
+        <!-- ======================= SUBSECTION 1.4 ======================= -->
+
+        <section class="subsection" id="adding-custom-job-postings">
+            
+            <h6>
+                Adding custom job postings
+            </h6>
+
+            <p>
+                Users can supply their own job posting dataset and use that as the input for the ETL pipeline. To add your
+                own job postings, use the 
+                <a class="project-page-button"
+                    href="https://raw.githubusercontent.com/Sophia-Dassen/job-postings-analysis/main/data/source/annotated_job_postings_custom/Template_job_posting.dotx"
+                    download
+                >
+                    <span>
+                        Template job posting
+                    </span>    
+                    
+                <svg 
+                    xmlns="http://www.w3.org/2000/svg" 
+                    viewBox="0 0 31 30" 
+                    fill="none"
+                    class="project-page-button-icon">
+                        <path d="M15.499 1.75a1.5 1.5 0 0 1 1.5 1.5v13.772l3.111-3.333a1.335 1.335 0 0 1 1.98 0 1.577 1.577 0 0 1 0 2.121l-5.6 6c-.263.281-.619.44-.99.44s-.728-.159-.99-.44l-5.6-6a1.577 1.577 0 0 1 0-2.121 1.335 1.335 0 0 1 1.98 0l3.109 3.331V3.25a1.5 1.5 0 0 1 1.5-1.5" fill="#1f4bd8"/>
+                        <path d="M5 14.75v10.5h21v-10.5h3v13.5H2v-13.5z" fill="#1f4bd8"/>
+                </svg>
+                </a> available in the repository's <code>data/source/annotated_job_postings_custom/</code>.
+            </p>
+            
+            <p>
+                Start by filling out the metadata header, by specifying <b>at least</b>: 
+            </p>
+
+            <ul class="bullet-point-list tight-bullet-point-list" style="margin-top: -22px;">
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Job ID (unique job posting identifier)
+                    </span>
+                </li>
+            
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Company 
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Job title 
+                    </span>
+                </li>
+            </ul>    
+
+            <p>
+                Paste the relevant job posting excerpts into the document body and highlight skill mentions according to the 
+                legend: use turquoise for hard skills and pink for soft skills. 
+            </p>
+
+            <p>
+                Maintain the template's metadata structure and highlighting system because <code>job_posting_extraction.py</code> 
+                relies on the predefined labels and formatting rules to process the documents.
+            </p>
+
+            <p>
+                <i>Note: User-provided job posting documents in <code>annotated_job_postings_custom/</code> are excluded from 
+                version control to protect copyrighted third-party content.</i>
+            </p>
+
+        </section>
+
         <!-- ======================= SECTION 2 ======================= --> 
         
         <section id="skill-standardization-system">
@@ -2731,6 +2805,10 @@ GO
 
             <a href="#verification-of-dataset-equivalence" class="toc-link toc-link-level-1">
                 Verification of dataset equivalence  
+            </a>
+
+            <a href="#adding-custom-job-postings" class="toc-link toc-link-level-1">
+                Adding custom job posting  
             </a>
 
             <a href="#skill-standardization-system" class="toc-link toc-link-level-0">
