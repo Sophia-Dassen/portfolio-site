@@ -397,6 +397,12 @@
                         </a>
                     </li>
 
+                    <li>
+                        <a href="#sql-server-database-design">
+                            Pipeline Execution & Reproducibility
+                        </a>
+                    </li>
+
                 </ol>
 
             </section>
@@ -2036,6 +2042,641 @@ Load run ID: A23BDB3E-E74B-4CFC-BBAF-37E9EED3EE01
 
         </section>
 
+        <!-- ======================= SECTION 5 ======================= --> 
+        
+        <section id="pipeline-execution-and-reproducibility">
+            <h5>
+                5. Pipeline Execution & Reproducibility
+            </h5>
+
+            <p style="margin-top: 28px;">
+                This section documents how to run the job posting ETL pipeline locally and reproduce the expected demo results, 
+                with data extracted into CSV files, transformed, and loaded into the SQL Server database's <code>staging</code> and 
+                <code>core</code> schemas. 
+            </p>
+
+            <p>
+                Key aspects contributing to pipeline reproducibility:
+            </p>
+
+            <ul class="bullet-point-list tight-bullet-point-list" style="margin-top: -20px;">
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        A synthetic dataset included in the repository, providing a consistent input without relying on 
+                        copyrighted third-party job postings.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Documented prerequisites, installation steps, and configuration options.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Commands provided for Microsoft Command Prompt, Microsoft PowerShell, and macOS / Linux.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Configurable SQL Server instance, authentication mode, and ODBC driver using environment variables.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Demo and custom run modes, sharing the same pipeline orchestrator and SQL scripts.
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Automatic database setup or refresh, determined by the orchestrator based on whether the target database
+                        already exists.
+                    </span>
+                </li>
+            
+            </ul>
+
+        </section>
+
+        <!-- ======================= SUBSECTION 5.1 ======================= -->
+
+        <section id="prerequisites" style="margin-top: 58px;">
+            <h6>
+                Prerequisites
+            </h6>
+
+            <p>
+                The following software and tools are <i>required</i> to run the pipeline:
+            </p>
+
+            <ul class="bullet-point-list tight-bullet-point-list" style="margin-top: -20px;">
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Python 3.13
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Microsoft SQL Server (or SQL Server Express)
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Microsoft ODBC Driver for SQL Server
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        SQL Server command-line utilities (<code>sqlcmd</code>)
+                    </span>
+                </li>
+            
+            </ul>
+
+            <p style="margin-top: -16px;">
+                <i>Optional</i>, for adding custom job postings or modifying the included dataset:
+            </p>
+
+             <ul class="bullet-point-list tight-bullet-point-list" style="margin-top: -20px;">
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Microsoft Word
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        Microsoft Excel (skill standardization workbook)
+                    </span>
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- ======================= SUBSECTION 5.2 ======================= -->
+
+        <section id="installation" style="margin-top: 42px;">
+            <h6>
+                Installation
+            </h6>
+
+            <div class="code-block" style="padding-block: 14px 14px; margin-bottom: 16px;">
+
+                <pre><code class="language-bash">git clone https://github.com/Sophia-Dassen/job-postings-analysis.git
+cd job-postings-analysis
+</code></pre>
+
+            </div>
+
+            <p>
+                Create a virtual environment:
+            </p>
+
+            <div class="code-block" style="padding-block: 14px 14px; margin-top: -22px; margin-bottom: 16px;">
+
+                <pre><code class="language-bash">python -m venv .venv</code></pre>
+
+            </div>
+
+            <p>
+                Activate virtual environment:
+            </p>
+
+            <div class="code-block" style="padding-block: 14px 14px; margin-top: -22px; margin-bottom: 16px;">
+
+                <pre><code class="language-bash"># Windows (Command Prompt)
+.venv\Scripts\activate.bat
+
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
+</code></pre>
+
+            </div>
+
+            <p>
+                Install dependencies:
+            </p>
+
+            <div class="code-block" style="padding-block: 14px 14px; margin-top: -22px; margin-bottom: 38px;">
+
+                <pre><code class="language-bash">python -m pip install -r requirements.txt</code></pre>
+
+            </div>
+
+        </section>
+
+        <!-- ======================= SUBSECTION 5.3 ======================= -->
+
+        <section id="configuration" style="margin-top: 58px;">
+            <h6>
+                Configuration
+            </h6>
+
+            <p>
+                The pipeline supports optional configuration through environment variables, using Windows 
+                Command Prompt, Windows PowerShell, or macOS / Linux.
+            </p>
+
+            <p style="margin-top: -8px;">
+                <i>Note: Environment variables set this way apply only to the current terminal session. When opening a new
+                terminal session, the variables must be set again before running the pipeline.</i>
+            </p>
+
+            <ul class="bullet-point-list" style="padding-left: 0px; margin-top: 0px;">
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <div class="configuration-label">Pipeline run mode</div> 
+                        Default: <code>demo</code> 
+
+                        <p style="margin-top: 8px;">
+                            To run the pipeline with a custom job posting dataset, configure the <code>PIPELINE_RUN_MODE</code> variable.
+                        </p>
+
+                        <div class="expandable-code-block collapsed" style="margin-top: -30px; margin-bottom: 30px;">
+
+                            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 90px; --transition-height: 50px;">
+
+                                <pre><code class="language-bash"># Windows (Command Prompt)
+set PIPELINE_RUN_MODE=custom
+
+# Windows (PowerShell)
+$env:PIPELINE_RUN_MODE = "custom"
+
+# macOS / Linux
+export PIPELINE_RUN_MODE="custom"
+                                </code></pre>
+
+                            </div>
+
+                            <button class="expand-code-button">
+
+                                <span class="expand-code-label"></span>
+
+                                <svg
+                                    class="expand-code-chevron"
+                                    preserveAspectRatio="xMidYMid meet"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="6 8.59 12 7.41"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        fill="currentColor"
+                                        d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+                                    ></path>
+                                </svg>
+
+                            </button>
+                            
+                        </div>
+                    </span>
+                </li>
+            
+                <li style="margin-top: 0px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <div class="configuration-label">SQL Server instance</div> 
+                        Default: <code>localhost\SQLEXPRESS</code> 
+
+                        <p style="margin-top: 8px;">
+                            To connect to a different SQL Server instance, e.g. the default instance (<code>localhost</code>) or 
+                            another named instance, configure the <code>SQL_SERVER</code> variable.
+                        </p>
+
+                        <div class="expandable-code-block collapsed" style="margin-top: -30px; margin-bottom: 30px;">
+
+                            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 90px; --transition-height: 50px;">
+
+                                <pre><code class="language-bash"># Windows (Command Prompt)
+set SQL_SERVER=localhost
+
+# Windows (PowerShell)
+$env:SQL_SERVER = "localhost"
+
+# macOS / Linux
+export SQL_SERVER="localhost"
+                                </code></pre>
+
+                            </div>
+
+                            <button class="expand-code-button">
+
+                                <span class="expand-code-label"></span>
+
+                                <svg
+                                    class="expand-code-chevron"
+                                    preserveAspectRatio="xMidYMid meet"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="6 8.59 12 7.41"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        fill="currentColor"
+                                        d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+                                    ></path>
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                    </span>
+                </li>
+            
+                <li style="margin-top: 0px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <div class="configuration-label">SQL Server authentication</div> 
+                        Default: <code>Windows Authentication</code> 
+
+                        <p style="margin-top: 8px;">
+                            The pipeline supports Windows Authentication (default) and SQL Server Authentication. To use SQL Server 
+                            Authentication, configure the <code>SQL_AUTH_MODE</code> and <code>SQL_USERNAME</code> variables. 
+                            The user password is prompted interactively during program execution.
+                        </p>
+
+                        <div class="expandable-code-block collapsed" style="margin-top: -30px; margin-bottom: 30px;">
+
+                            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 110px; --transition-height: 50px;">
+
+                                <pre><code class="language-bash"># Windows (Command Prompt)
+set SQL_AUTH_MODE=sql
+set SQL_USERNAME=your_username
+
+# Windows (PowerShell)
+$env:SQL_AUTH_MODE = "sql"
+$env:SQL_USERNAME = "your_username"
+
+# macOS / Linux 
+export SQL_AUTH_MODE="sql"
+export SQL_USERNAME="your_username"
+                                </code></pre>
+
+                            </div>
+
+                            <button class="expand-code-button">
+
+                                <span class="expand-code-label"></span>
+
+                                <svg
+                                    class="expand-code-chevron"
+                                    preserveAspectRatio="xMidYMid meet"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="6 8.59 12 7.41"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        fill="currentColor"
+                                        d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+                                    ></path>
+                                </svg>
+
+                            </button>
+
+                        </div>
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <div class="configuration-label">ODBC driver</div>  
+                        Default: <code>ODBC Driver 17 for SQL Server</code>
+
+                        <p style="margin-top: 8px;">
+                            To use a different installed driver, configure the <code>SQL_ODBC_DRIVER</code> variable.
+                        </p>
+
+                        <div class="expandable-code-block collapsed" style="margin-top: -30px; margin-bottom: 30px;">
+
+                            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 90px; --transition-height: 50px;">
+
+                                <pre><code class="language-bash"># Windows (Command Prompt)
+set SQL_ODBC_DRIVER=ODBC Driver 18 for SQL Server
+
+# Windows (PowerShell)
+$env:SQL_ODBC_DRIVER = "ODBC Driver 18 for SQL Server"
+
+# macOS / Linux
+export SQL_ODBC_DRIVER="ODBC Driver 18 for SQL Server"
+                                </code></pre>
+
+                            </div>
+
+                            <button class="expand-code-button">
+
+                                <span class="expand-code-label"></span>
+
+                                <svg
+                                    class="expand-code-chevron"
+                                    preserveAspectRatio="xMidYMid meet"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="6 8.59 12 7.41"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        fill="currentColor"
+                                        d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+                                    ></path>
+                                </svg>
+
+                            </button>
+                        </div>
+
+                        <p style="margin-top: -4px;">
+                            To find the ODBC drivers installed on your system, run: <code>python -c "import pyodbc; print(pyodbc.drivers())"</code>.
+                        </p>
+                    </span>
+                </li>
+            </ul>
+        
+        </section>
+
+        <!-- ======================= SUBSECTION 5.4 ======================= -->
+
+        <section id="running-the-pipeline" style="margin-top: 58px;">
+            <h6>
+                Running the pipeline
+            </h6>
+
+            <p>
+                The pipeline can be run either in the default demo mode or in custom mode, after configuring the
+                <code>PIPELINE_RUN_MODE</code> environment variable to <code>custom</code>.
+            </p>
+
+            <p>
+                <code>demo</code> mode extracts the synthetic job posting dataset included in the repository. To learn more about 
+                the dataset engineering methodology, see <a href="#synthetic-dataset-engineering">Synthetic dataset engineering</a>.
+                The pipeline outputs the results into the <code>JobPostingsAnalysis_Demo</code> database.  
+            </p>
+
+            <p>
+                <code>custom</code> mode processes the job postings provided by the user. To learn how to add your own job
+                postings, see <a href="#adding-custom-job-postings">Adding custom job postings</a>. In custom mode, 
+                <code>JobPostingsAnalysis</code> is used as the target database.
+            </p>
+
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container large-image">
+
+                <a
+                    href="assets/images/pipeline_run_modes.png"
+                    data-pswp-width="1800"
+                    data-pswp-height="1181"
+                    target="_blank"
+                >
+
+                <img
+                    src="assets/images/pipeline_run_modes.png"
+                    alt="Diagram of the ETL process in demo versus custom run mode"
+                    class="zoomable-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 17. Running the pipeline in demo versus custom mode, showing the input datasets, output directories,
+                    and database targets depending on the run mode.
+                </div>
+
+            </div>
+
+            <p>
+                The dual-mode implementation has three main characteristics: 
+            </p>
+
+            <ul class="bullet-point-list" style="margin-top: -12px; padding-left: 0px;">
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <div><b>Single pipeline orchestrator.</b></div>
+                        <p style="margin-top: 4px;">
+                            The pipeline is executed using <code>run_pipeline.py</code> in both run modes.
+                            To execute the pipeline, run the following command from the project root:
+                        </p>
+                        <div class="code-block" style="padding-block: 14px 14px; margin-top: -14px; margin-bottom: 20px;">
+
+                            <pre><code class="language-bash">python -m scripts.setup.run_pipeline</code></pre>
+
+                        </div>
+                    </span>
+                </li>
+
+                <li>
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                        <div><b>Automatic database setup and refresh.</b></div>
+                        <p style="margin-top: 4px;">
+                            The orchestrator checks whether the target database (demo or custom) exists and automatically runs 
+                            the appropriate script: <code>setup_database.sql</code> or <code>refresh_database.sql</code>. 
+                            This allows the pipeline to be rerun without manual database management.
+                        </p>
+                    </span>
+                </li>
+            
+                <li style="margin-top: 4px;">
+                    <span class="bullet">&bull;</span>
+                    <span class="bullet-text">
+                    <div><b>Variable-driven SQL scripts.</b></div>
+                    <p style="margin-top: 4px;">
+                        The SQL scripts responsible for database setup and refresh use SQLCMD variables instead of hard-coded 
+                        database names, allowing the same scripts to be reused across both pipeline run modes.
+                    </p>
+                    <div class="expandable-code-block collapsed" style="margin-top: -30px; margin-bottom: 30px;">
+
+                            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 150px; --transition-height: 50px;">
+
+                                <pre><code class="language-sql">CREATE DATABASE $(DATABASE);
+GO
+
+USE $(DATABASE);
+GO
+
+:r schema/create_schemas.sql
+
+:r schema/staging/create_staging_tables.sql
+
+:r schema/core/create_core_tables.sql
+
+:r load/load_staging_data.sql
+
+:r load/load_core_tables.sql
+
+GO
+                                </code></pre>
+
+                            </div>
+
+                            <button class="expand-code-button">
+
+                                <span class="expand-code-label"></span>
+
+                                <svg
+                                    class="expand-code-chevron"
+                                    preserveAspectRatio="xMidYMid meet"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="6 8.59 12 7.41"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        fill="currentColor"
+                                        d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+                                    ></path>
+                                </svg>
+
+                            </button>
+                            
+                        </div>
+                    </span>
+                </li>
+            </ul> 
+
+        </section>
+
+        <!-- ======================= SUBSECTION 5.5 ======================= -->
+
+        <section id="manual-intervention" style="margin-top: 38px;">
+            <h6>
+                Manual intervention (if needed)
+            </h6>
+
+            <p>
+                Pipeline execution includes one step that may require manual intervention: 
+                refreshing the Excel skill standardization workbook if it is not up-to-date. 
+            </p>
+
+            <p>
+                <i>Note: When the repository is freshly cloned, the demo workbook is already in sync with the included dataset. 
+                As a result, the pipeline can execute without requiring manual intervention.</i>
+            </p>
+
+            <p>
+                The workbook imports the extracted <code>skill_mentions.csv</code> and implements a system where each raw skill 
+                mention is mapped to a standardized skill, and every standardized skill is classified by skill type, category, 
+                and subcategory.   
+            </p>
+
+            <p>
+                If the source dataset is modified — new job postings are added or existing ones are modified — the workbook might 
+                contain outdated data from <code>skill_mentions.csv</code>. In this case, the pipeline detects the discrepancy, pauses 
+                execution and prompts the user to refresh the relevant skill standardization workbook (demo or custom). Pipeline 
+                execution resumes once the workbook is up-to-date and passes freshness validation.
+            </p>
+
+            
+            <!-- ===== IMAGE ===== -->
+
+            <div class="image-container large-image">
+
+                <a
+                    href="assets/images/manual_workbook_refresh.png"
+                    data-pswp-width="1346"
+                    data-pswp-height="791"
+                    target="_blank"
+                >
+
+                <img
+                    src="assets/images/manual_workbook_refresh.png"
+                    alt="Manual workbook refresh during pipeline execution"
+                    class="zoomable-image"
+                    loading="lazy"
+                >
+
+                </a>
+
+                <div class="image-caption">
+                    Figure 18. Pipeline execution where a manual workbook refresh is performed because the skill standardization 
+                    workbook was not up-to-date. 
+                </div>
+
+            </div>
+        
+        </section>
+
+        <!-- ======================= SUBSECTION 5.5 ======================= -->
+        
+        <section id="pipeline-output" style="margin-top: 38px;">
+            <h6>
+                Pipeline output
+            </h6>
+
+            <p>
+                A successful run generates CSV files for the job posting metadata and skill mentions extracted from the job posting 
+                dataset, as well as for the standardized skill mappings, taxonomy, and classifications extracted from the skill 
+                standardization workbook. The output files are written to <code>data/extracted_demo/</code> or 
+                <code>data/extracted_custom/</code>, depending on the current run mode.  
+            </p>
+
+            <p>
+                The pipeline also creates or refreshes the corresponding SQL Server database (<code>JobPostingsAnalysis_Demo</code> 
+                or <code>JobPostingsAnalysis</code>) by loading the latest data.
+            </p>
+
+        </section>
 
     </div>
 
@@ -2148,6 +2789,34 @@ Load run ID: A23BDB3E-E74B-4CFC-BBAF-37E9EED3EE01
                   Example walk-through 
             </a>
 
+            <a href="#pipeline-execution-and-reproducibility" class="toc-link toc-link-level-0">
+                5. Pipeline Execution & Reproducibility
+            </a>
+
+            <a href="#prerequisites" class="toc-link toc-link-level-1">
+                  Prerequisites 
+            </a>
+
+            <a href="#installation" class="toc-link toc-link-level-1">
+                  Installation 
+            </a>
+
+            <a href="#configuration" class="toc-link toc-link-level-1">
+                  Configuration 
+            </a>
+
+            <a href="#running-the-pipeline" class="toc-link toc-link-level-1">
+                  Running the pipeline 
+            </a>
+
+            <a href="#manual-intervention" class="toc-link toc-link-level-1">
+                  Manual intervention (if needed)
+            </a>
+
+            <a href="#pipeline-output" class="toc-link toc-link-level-1">
+                  Pipeline output 
+            </a>
+
         </nav>
 
     </aside>
@@ -2172,6 +2841,7 @@ Load run ID: A23BDB3E-E74B-4CFC-BBAF-37E9EED3EE01
 
     <script src="https://cdn.jsdelivr.net/npm/prismjs/prism.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs/components/prism-sql.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs/components/prism-bash.min.js"></script>
 
 
     <script>

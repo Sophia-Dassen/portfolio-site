@@ -829,6 +829,10 @@ p {
     list-style: none;
 }
 
+.tight-bullet-point-list li {
+    margin-top: 4px;
+}
+
 .bullet {
     width: 16px;
     flex: 0 0 auto;
@@ -1121,7 +1125,7 @@ code {
   right: 0;
   bottom: 0;
 
-  height: 90px;
+  height: var(--transition-height, 90px);
 
   background: linear-gradient(
     to bottom,
@@ -1188,6 +1192,14 @@ code {
 code.language-sql .token.tempTable {
     color: #14c472;
     font-style: normal;
+}
+
+.language-bash .token.string {
+    color: #2832a3;
+}
+
+.language-bash .token.variable {
+    color: #209e81;
 }
 
 
@@ -2890,5 +2902,12 @@ code[class*="language-"] {
       filter: brightness(0.92);
     }
 
+}
+
+
+.configuration-label {
+    font-weight: 700;
+    font-size: 17px;
+    padding-bottom: 4px;
 }
 
