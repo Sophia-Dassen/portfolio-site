@@ -431,7 +431,7 @@
                 Example output from a successful run using the synthetic <code>demo</code> dataset:
             </p>
 
-            <div class="code-block" style="padding: 20px 18px 28px 18px; margin-top: -12px;">
+            <div class="code-block" style="margin-top: -12px;">
 
                     <pre><code class="txt"><span class="console-title">Job Posting Extraction
 ======================</span>
@@ -456,6 +456,7 @@ Locations              : 6
 Skill mentions         : 876
 Standardized skills    : 158
 Skill classifications  : 25
+
 </code></pre>
 
             </div>
@@ -675,7 +676,6 @@ analytical mindset
 multiple tasks simultaneously
 data models
 ...
-
 </code></pre>
 
                 </div>
@@ -1812,7 +1812,6 @@ LEFT JOIN staging.standardized_raw_skills AS s
 	AND l.extracted_skill = s.extracted_skill
 	AND ISNULL(l.observed_skill_type, '') = ISNULL(s.observed_skill_type, '')
 ORDER BY s.loaded_at;
-
 </code></pre>
 
                 </div>
@@ -1842,9 +1841,9 @@ ORDER BY s.loaded_at;
                 Results:
             </p>
 
-            <div class="code-block txt" style="padding-block: 12px 12px; margin-bottom: 58px;">
+            <div class="code-block txt" style="padding: 12px 12px 4px 12px; margin-bottom: 58px;">
 
-                    <pre><code class="txt">loaded_at      job_id  extracted  preliminary  standardized  valid_mapping  error_message              load_run_id
+                    <pre><code class="txt" style="padding-bottom: 8px;">loaded_at      job_id  extracted  preliminary  standardized  valid_mapping  error_message              load_run_id
 -------------  ------  ---------  -----------  ------------  -------------  -----------------------    -----------
 Oct 11, 12:42  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       497D7976...
 Oct 11, 18:53  JP_26   Tableau    Tableau      Tableau       1              <span class="sql-null">NULL</span>                       CB81D73E...
@@ -2039,7 +2038,7 @@ Oct 12, 12:15  JP_26   Tableau    <span class="sql-null">NULL</span>         <sp
                 </li>
             </ul>
                     
-            <div class="code-block indented-code-block" style="margin-top: -16px; padding-block: 14px 22px;">
+            <div class="code-block indented-code-block" style="margin-top: -16px;">
                 <pre><code class="language-sql">-- Delete stale companies 
 DELETE c
 FROM core.companies AS c
@@ -2062,7 +2061,7 @@ WHERE NOT EXISTS (
                 </li>
             </ul>  
 
-            <div class="code-block indented-code-block" style="margin-top: -16px; margin-bottom: 4px; padding-block: 14px 16px; ">
+            <div class="code-block indented-code-block" style="margin-top: -16px; margin-bottom: 4px; padding: 14px 16px 0px 16px;">
                 <pre><code class="language-sql">-- staging.standardized_raw_skills 
 valid_mapping = 0
 
@@ -2084,7 +2083,7 @@ valid_classification = 0
             
             <div class="expandable-code-block collapsed" style="margin-top: -20px; margin-bottom: 58px;">
 
-            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 310px;">
+            <div class="code-block long-code-block" style="--collapsed-height: 310px;">
 
                     <pre><code class="txt"><span class="console-title">=========================================
 Synchronize core with latest staging load
@@ -2148,7 +2147,7 @@ Synchronizing skill classifications...
                 data from the four staging tables into the six normalized core tables.
             </p>
 
-            <div class="code-block" style="padding-block: 14px 4px; margin-bottom: 38px;">
+            <div class="code-block" style="margin-bottom: 38px;">
 
                 <pre><code class="language-sql">-- Load core.companies 
 INSERT INTO core.companies (
@@ -2161,7 +2160,6 @@ LEFT JOIN core.companies AS c
     ON s.company = c.company
 WHERE c.company_id IS NULL
     AND s.load_run_id = @load_run_id; -- Latest staging load
-
 </code></pre>
 
             </div>
@@ -2386,7 +2384,7 @@ Load run ID: A23BDB3E-E74B-4CFC-BBAF-37E9EED3EE01
                 Installation
             </h6>
 
-            <div class="code-block" style="padding-block: 14px 14px; margin-bottom: 16px;">
+            <div class="code-block" style="padding: 14px 14px 0px 14px; margin-bottom: 16px;">
 
                 <pre><code class="language-bash">git clone https://github.com/Sophia-Dassen/job-postings-analysis.git
 cd job-postings-analysis
@@ -2398,7 +2396,7 @@ cd job-postings-analysis
                 Create a virtual environment:
             </p>
 
-            <div class="code-block" style="padding-block: 14px 14px; margin-top: -22px; margin-bottom: 16px;">
+            <div class="code-block" style="padding: 14px 14px 0px 14px; margin-top: -22px; margin-bottom: 16px;">
 
                 <pre><code class="language-bash">python -m venv .venv</code></pre>
 
@@ -2408,7 +2406,7 @@ cd job-postings-analysis
                 Activate virtual environment:
             </p>
 
-            <div class="code-block" style="padding-block: 14px 14px; margin-top: -22px; margin-bottom: 16px;">
+            <div class="code-block" style="padding-top: 14px; margin-top: -22px; margin-bottom: 16px;">
 
                 <pre><code class="language-bash"># Windows (Command Prompt)
 .venv\Scripts\activate.bat
@@ -2426,7 +2424,7 @@ source .venv/bin/activate
                 Install dependencies:
             </p>
 
-            <div class="code-block" style="padding-block: 14px 14px; margin-top: -22px; margin-bottom: 38px;">
+            <div class="code-block" style="padding: 14px 14px 0px 14px; margin-top: -22px; margin-bottom: 38px;">
 
                 <pre><code class="language-bash">python -m pip install -r requirements.txt</code></pre>
 
@@ -2473,8 +2471,7 @@ set PIPELINE_RUN_MODE=custom
 $env:PIPELINE_RUN_MODE = "custom"
 
 # macOS / Linux
-export PIPELINE_RUN_MODE="custom"
-                                </code></pre>
+export PIPELINE_RUN_MODE="custom"</code></pre>
 
                             </div>
 
@@ -2523,8 +2520,7 @@ set SQL_SERVER=localhost
 $env:SQL_SERVER = "localhost"
 
 # macOS / Linux
-export SQL_SERVER="localhost"
-                                </code></pre>
+export SQL_SERVER="localhost"</code></pre>
 
                             </div>
 
@@ -2566,7 +2562,7 @@ export SQL_SERVER="localhost"
 
                         <div class="expandable-code-block collapsed" style="margin-top: -30px; margin-bottom: 30px;">
 
-                            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 110px; --transition-height: 50px;">
+                            <div class="code-block long-code-block" style="padding-top: 12px; --collapsed-height: 110px; --transition-height: 50px;">
 
                                 <pre><code class="language-bash"># Windows (Command Prompt)
 set SQL_AUTH_MODE=sql
@@ -2578,8 +2574,7 @@ $env:SQL_USERNAME = "your_username"
 
 # macOS / Linux 
 export SQL_AUTH_MODE="sql"
-export SQL_USERNAME="your_username"
-                                </code></pre>
+export SQL_USERNAME="your_username"</code></pre>
 
                             </div>
 
@@ -2618,7 +2613,7 @@ export SQL_USERNAME="your_username"
 
                         <div class="expandable-code-block collapsed" style="margin-top: -30px; margin-bottom: 30px;">
 
-                            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 90px; --transition-height: 50px;">
+                            <div class="code-block long-code-block" style="padding-top: 12px; --collapsed-height: 92px; --transition-height: 50px;">
 
                                 <pre><code class="language-bash"># Windows (Command Prompt)
 set SQL_ODBC_DRIVER=ODBC Driver 18 for SQL Server
@@ -2627,8 +2622,7 @@ set SQL_ODBC_DRIVER=ODBC Driver 18 for SQL Server
 $env:SQL_ODBC_DRIVER = "ODBC Driver 18 for SQL Server"
 
 # macOS / Linux
-export SQL_ODBC_DRIVER="ODBC Driver 18 for SQL Server"
-                                </code></pre>
+export SQL_ODBC_DRIVER="ODBC Driver 18 for SQL Server"</code></pre>
 
                             </div>
 
@@ -2725,7 +2719,7 @@ export SQL_ODBC_DRIVER="ODBC Driver 18 for SQL Server"
                             The pipeline is executed using <code>run_pipeline.py</code> in both run modes.
                             To execute the pipeline, run the following command from the project root:
                         </p>
-                        <div class="code-block" style="padding-block: 14px 14px; margin-top: -14px; margin-bottom: 20px;">
+                        <div class="code-block" style="padding: 14px 14px 0px 14px; margin-top: -14px; margin-bottom: 20px;">
 
                             <pre><code class="language-bash">python -m scripts.setup.run_pipeline</code></pre>
 
@@ -2755,7 +2749,7 @@ export SQL_ODBC_DRIVER="ODBC Driver 18 for SQL Server"
                     </p>
                     <div class="expandable-code-block collapsed" style="margin-top: -30px; margin-bottom: 30px;">
 
-                            <div class="code-block long-code-block" style="padding: 12px 18px 28px 18px; --collapsed-height: 150px; --transition-height: 50px;">
+                            <div class="code-block long-code-block" style="padding-top: 12px; --collapsed-height: 150px; --transition-height: 50px;">
 
                                 <pre><code class="language-sql">CREATE DATABASE $(DATABASE);
 GO
@@ -2773,8 +2767,7 @@ GO
 
 :r load/load_core_tables.sql
 
-GO
-                                </code></pre>
+GO</code></pre>
 
                             </div>
 
