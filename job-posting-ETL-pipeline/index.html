@@ -1167,64 +1167,13 @@ valid_classification = TRUE
             
             <p>
                 Two Python scripts automate extraction from the annotated Word job posting documents and the Excel skill 
-                standardization workbook. 
-            </p>
-
-            <p>
-                The two extraction scripts together produce the structured data required for downstream analysis:
-            </p>
-
-            <ul class="bullet-point-list key-ideas-list" style="margin-top: -18px;">
-                
-                <li>
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        <p>
-                            <b>Job posting metadata</b> identifying each job posting (e.g. company, location). 
-                        </p>
-                        
-                    </span>
-                </li>
-            
-                <li style="margin-top: -14px;">
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        <p>
-                            <b>Raw skill mentions</b> that occur in specific job postings (e.g. “PowerBI” in JP_27).
-                        </p>
-                         
-                    </span>
-                </li>
-                
-                <li style="margin-top: -14px;">
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        <p>
-                            <b>Standardized skills</b> mapping each raw skill mention to its standardized form 
-                            (e.g. PowerBI → Power BI).
-                        </p>  
-                    </span>
-                </li>
-
-                <li style="margin-top: -14px;">
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        <p>
-                            <b>Skill classifications</b> for each standardized skill (e.g. Power BI → hard skill → 
-                            Tool / Technology → Analytics / BI tools).
-                        </p>  
-                    </span>
-                </li>
-            </ul>
-
-            <p class="section-intro" style="margin-top: -26px;">
-                The resulting CSV files form a structured, reproducible dataset used as input for the SQL Server 
-                database and serve as the basis for subsequent skill-demand analysis.
+                standardization workbook. The resulting CSV files are used as input for 
+                the SQL Server database and serve as the basis for subsequent skill-demand analysis.
             </p>
 
             <!-- ===== IMAGE ===== -->
 
-            <div class="image-container" style="max-width: 650px;">
+            <div class="image-container" style="max-width: 600px;">
 
                 <a
                     href="assets/images/ETL_pipeline_extraction_focus.svg"
@@ -1460,53 +1409,6 @@ valid_classification = TRUE
             </p>
 
         
-        </section>
-
-        <!-- ======================= SUBSECTION 3.2 ======================= -->
-
-        <section id="output-dataset-metrics" style="margin-top: 44px;">
-            <h6>
-                Output dataset metrics
-            </h6>
-
-
-            <ul class="bullet-point-list solution-overview-list">
-                <li style="margin-top: 26px;">
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        36 job postings processed
-                    </span>
-                </li>
-            
-                <li>
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        889 skill mentions extracted
-                    </span>
-                </li>
-
-                <li>
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        889 skill mentions standardized
-                    </span>
-                </li>
-
-                <li>
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        158 skill taxonomy records
-                    </span>
-                </li>
-
-                <li>
-                    <span class="bullet">&bull;</span>
-                    <span class="bullet-text">
-                        25 skill classification combinations
-                    </span>
-                </li>
-            </ul>
-            
         </section>
 
 
@@ -2967,10 +2869,6 @@ GO</code></pre>
 
             <a href="#skill-standardization-extraction" class="toc-link toc-link-level-1">
                  Skill standardization extraction 
-            </a>
-
-            <a href="#output-dataset-metrics" class="toc-link toc-link-level-1">
-                  Output dataset metrics 
             </a>
 
             <a href="#sql-server-database-design" class="toc-link toc-link-level-0">
