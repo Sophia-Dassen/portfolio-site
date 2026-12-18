@@ -410,8 +410,8 @@ img {
   right:max(clamp(20px, 5vw, 40px), calc((100% - 1050px) / 2 + 40px));
   margin-right: -8px;
 
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
 
   display: flex;
   align-items: center;
@@ -445,17 +445,17 @@ img {
 
 
 .floating-toc-icon {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
 
   display: block;
 }
 
 .floating-toc-icon-bg {
 
-  fill: #0A1F44;
+  fill: #031B57;
 
-  stroke: #0A1F44;
+  stroke: #031B57;
   stroke-width: 0.6;
   stroke-opacity: 0.9;
 
@@ -478,7 +478,7 @@ img {
 .floating-toc-button:hover
 .floating-toc-icon-lines {
 
-  fill: #002a72;
+  fill: #031B57;
 
 }
 
@@ -486,7 +486,7 @@ img {
 .floating-toc-icon-bg {
 
   fill: white;
-  stroke: #002a72;
+  stroke: #031B57;
 }
 
 .floating-toc-button-visible {
@@ -2950,6 +2950,7 @@ code[class*="language-"] {
 
     .floating-toc-button {
         margin-right: -4px;
+        top: 28px;
     }
 
     .page-wrapper {
