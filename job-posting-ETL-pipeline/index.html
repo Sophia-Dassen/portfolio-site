@@ -38,7 +38,7 @@
     >
 
     <!-- shared/shared.css -->
-    <link rel="stylesheet" href="../shared/css/styles.css?v=20261217">
+    <link rel="stylesheet" href="../shared/css/styles.css?v=20261218">
 
     <!-- Prism for syntax highlighting -->
     <link
@@ -1598,7 +1598,7 @@ valid_classification = TRUE
                         <path fill="none" d="M19.32 45.72 54.61 8.91" fill="none"></path>
                     </svg>
                 </a>
-                that creates <b>four landing tables</b> for the input CSV datasets: 
+                that creates <b>five landing tables</b> for the input CSV datasets: 
             </p>
 
             <ol class="numbered-list" style="margin-left: 20px; margin-top: -16px;">
@@ -1611,15 +1611,23 @@ valid_classification = TRUE
             
                 <li style="margin-top: 0px;">
                     <span>
-                        <code>standardized_raw_skills:</code> each row represents an extracted skill, its standardized form,
-                        and mapping validation metadata.
+                        <code>extracted_skill_mentions:</code> each row represents an individual skill mention extracted from a 
+                        job posting. This table improves traceability by preserving the original extracted records independently of 
+                        the standardization output, as some extracted skills may have yet to be standardized.
+                    </span>
+                </li>
+
+                <li style="margin-top: 0px;">
+                    <span>
+                        <code>standardized_raw_skills:</code> each row represents an extracted skill and its standardized form, 
+                        together with associated validation metadata.
                     </span>
                 </li>
 
                 <li style="margin-top: 0px;">
                     <span>
                         <code>skill_taxonomy:</code> each row represents a standardized skill and its classification by skill type,
-                        skill category, and skill subcategory, together with validation metadata.
+                        skill category, and skill subcategory, together with associated validation metadata.
                     </span>
                 </li>
 
@@ -1636,14 +1644,14 @@ valid_classification = TRUE
             <div class="image-container" style="max-width: 720px;">
 
                 <a
-                href="assets/images/staging-schema-diagram.svg?v=2"
+                href="assets/images/staging-schema-diagram.svg?v=3"
                 data-pswp-width="1800"
-                data-pswp-height="1025.25"
+                data-pswp-height="1095.75"
                 target="_blank"
                 >
 
                 <img
-                    src="assets/images/staging-schema-diagram.webp?v=2"
+                    src="assets/images/staging-schema-diagram.webp?v=3"
                     alt="Diagram of SQL Server database staging schema"
                     class="zoomable-image bordered-image"
                     loading="lazy"
